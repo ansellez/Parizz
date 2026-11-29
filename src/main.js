@@ -15,7 +15,7 @@ import { playClubIntro } from './ui/clubIntro.js';
 import { playEnding } from './ui/ending.js';
 import { startGuidedTutorial, tutorialActive, tutorialSeen, notifyTutorial, stopTutorial } from './ui/tutorial.js';
 import { openDev } from './ui/dev.js';
-import { playFlashback, flashbackActive } from './ui/flashback.js';
+import { playFlashback, flashbackActive, primeSong } from './ui/flashback.js';
 import { addWRizz, addEvent, completeChat } from './game/progress.js';
 import { earnCharm } from './game/charms.js';
 import { openHistory } from './ui/records.js';
@@ -583,6 +583,7 @@ function pickUpKeepsake() { return runFlashback(); }
 async function runFlashback({ from = null } = {}) {
   if (flashbackBusy || flashbackActive()) return;
   flashbackBusy = true;
+  primeSong(); // must happen now, while we're still handling the key press, or strict browsers block the song
   const P = town.player;
   closePhone();
   if (menu) menu.show(false);
@@ -631,6 +632,7 @@ async function runFlashback({ from = null } = {}) {
 
 /** Dev shortcut: stand next to the scrunchie at dusk and play the real pickup, so the whole transition shows. */
 async function devFlashback() {
+  primeSong(); // while we're still handling the click (see runFlashback)
   devStartGame();
   if (town.zone !== 'street') town.enterZone('street');
   const kp = town.keepsakePos, P = town.player;

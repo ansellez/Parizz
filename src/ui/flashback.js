@@ -512,31 +512,57 @@ const SCENES = [
 ];
 
 // ---------------------------------------------------------------- music
-/** Start the song file if it exists, otherwise the stand-in piano. Returns a stop function. */
+let primed = null; // { au, ready }: the song, already started silently by primeSong()
+
+/**
+ * Start the song silently, right now. Call this straight from the key press or click that picks up the scrunchie:
+ * browsers only let a page start sound in direct response to the player, and the song itself only fades in a couple
+ * of seconds later (after the heartbeat and the camera push-in), which strict browsers no longer count as the player's.
+ * Once it is playing (at volume 0) it can be turned up at any time. `ready` resolves to false if the song can't play.
+ */
+export function primeSong() {
+  if (primed) return primed;
+  if (!getSettings().sound) return null;
+  const au = new Audio(`${import.meta.env.BASE_URL}${SONG_FILE}`);
+  au.preload = 'auto';
+  au.volume = 0;
+  const ready = new Promise((res) => {
+    let settled = false;
+    const ok = () => { if (!settled) { settled = true; res(true); } };
+    const fail = (why) => {
+      if (settled) return;
+      settled = true;
+      au.pause();
+      console.warn(`[flashback] playing the piano instead of the song: ${why}`);
+      res(false);
+    };
+    au.addEventListener('error', () => fail(`couldn't load ${au.src} (media error ${au.error?.code}). Is the file in public/?`), { once: true });
+    setTimeout(() => fail('the song took too long to load'), 5000);
+    au.play().then(ok, (e) => fail(`the browser blocked it (${e.name}: ${e.message})`));
+  });
+  primed = { au, ready };
+  return primed;
+}
+
+/** Fade in the song (started silently by primeSong), or the stand-in piano if it can't play. Returns a stop function. */
 async function startMusic() {
   if (!getSettings().sound) return () => {};
-  const url = `${import.meta.env.BASE_URL}${SONG_FILE}`;
-  try {
-    const r = await fetch(url, { method: 'HEAD' });
-    if (r.ok && /audio|mpeg|ogg|octet/.test(r.headers.get('content-type') || '')) {
-      const au = new Audio(url);
-      au.preload = 'auto';
-      await new Promise((res) => { au.addEventListener('loadedmetadata', res, { once: true }); au.addEventListener('error', res, { once: true }); });
-      au.currentTime = SONG_START;
-      au.volume = 0;
-      await au.play();
-      let rising = true; // fade in over the first couple of seconds
-      const t0 = performance.now();
-      const up = () => { if (!rising) return; const k = Math.min(1, (performance.now() - t0) / 2000); au.volume = 0.85 * k; if (k < 1) requestAnimationFrame(up); };
-      up();
-      return (fade = 1.2) => {
-        rising = false;
-        const t1 = performance.now(), v0 = au.volume;
-        const step = () => { const k = Math.min(1, (performance.now() - t1) / (fade * 1000)); au.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(step); else au.pause(); };
-        step();
-      };
-    }
-  } catch { /* no file: use the piano */ }
+  const p = primed || primeSong(); // primed already when the pickup came from a key press or click
+  primed = null;                   // the next pickup starts a fresh copy
+  if (p && await p.ready) {
+    const au = p.au;
+    au.currentTime = SONG_START;
+    let rising = true; // fade in over the first couple of seconds
+    const t0 = performance.now();
+    const up = () => { if (!rising) return; const k = Math.min(1, (performance.now() - t0) / 2000); au.volume = 0.85 * k; if (k < 1) requestAnimationFrame(up); };
+    up();
+    return (fade = 1.2) => {
+      rising = false;
+      const t1 = performance.now(), v0 = au.volume;
+      const step = () => { const k = Math.min(1, (performance.now() - t1) / (fade * 1000)); au.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(step); else au.pause(); };
+      step();
+    };
+  }
   startSadPiano();
   return (fade) => stopSadPiano(fade);
 }
