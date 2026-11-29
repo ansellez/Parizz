@@ -1,0 +1,171 @@
+import { ch } from './common.js';
+
+export default {
+  id: 'busker',
+  title: 'Street Musician',
+  tagline: 'confident & magnetic',
+  blurb: 'Plays guitar in the plaza and loves a bold move. Boring answers are the one thing they can\'t stand.',
+  placeLabel: 'the plaza fountain',
+  taste: { warm: 1, curious: 1, banter: 2.5, neg: 1.5, bold: 3, flat: -2, tryhard: -1.5, rude: -3 },
+  voice: {
+    up: ['Now that is more like it.', 'I like your nerve.', 'Okay, you have my attention.'],
+    meh: ['Mm. Okay.', 'Fair enough.', 'Sure.'],
+    down: ['Yikes.', "Tough crowd. And that's you.", 'Not your best.'],
+  },
+  quirks: {
+    fav: ['jazz covers', 'old French songs', 'my own half-finished songs'],
+    week: [
+      'a man requested the same song three times and then asked for a refund',
+      'a toddler out-danced everyone in the plaza',
+      'a tourist paid me in euros and half a sandwich',
+    ],
+  },
+
+  intro: [
+    {
+      line: "You've been standing there for the whole song. Either you love it, or you're stuck. I'm {name}.",
+      choices: [
+        ch('bold', "I'm stuck. But I'm choosing to stay.",
+          'Smooth. Okay. That is the right kind of stuck.',
+          'Hm. A bit much, but fine.',
+          { tag: 'stuck', recall: { up: "You told me you were 'stuck but choosing to stay'. I used that in a song.", down: '' } }),
+        ch('banter', "A bit of both. The song's good, but the show you put on while playing it is better.",
+          'The show! You noticed. Thank you.',
+          "Hm. I don't do 'shows'. I just play."),
+        ch('warm', 'I really love it. It made my day better.',
+          "That's what it's for. Thank you.",
+          'Aw. Thanks.'),
+        ch('flat', "It's fine.", "Fine? I'll take it, I guess.", 'Fine. Wow.'),
+      ],
+    },
+    {
+      line: 'Okay, you can request one song. Anything. Impress me.',
+      choices: [
+        ch('banter', 'Something so sad that the pigeons start crying.',
+          'Ha! I know exactly the one. Watch the pigeons.',
+          "Hm. That is a weirdly specific request."),
+        ch('bold', "Play whatever you'd play for someone you were trying to impress.",
+          '...You are good. Okay. This one is for you.',
+          "Hm. That's a lot of pressure."),
+        ch('neg', "Something by someone famous. I need to see how long it takes you to hate me for the request.",
+          "Hate you? I'll play it so well you'll cry. Don't test me.",
+          'No. Absolutely not. Next.',
+          { tag: 'request', recall: { up: 'You dared me to play a request so well you would cry. I am still not over it.', down: '' } }),
+        ch('warm', "Your favorite. I'd like to hear what you love.",
+          "Now that's a good answer.",
+          'Hm. My favorite is a bit personal.'),
+      ],
+    },
+    {
+      line: "So what's your story? You don't look like a tourist. You look like someone with a plan.",
+      choices: [
+        ch('banter', 'My plan is to look like I have a plan.',
+          'Ha! Honestly, that is half of music.', 'Hm. Okay.'),
+        ch('neg', "A plan? I'm here for the free concert, obviously.",
+          "Free?! There's a hat on the ground. Pay up.", 'Wow. Okay.'),
+        ch('warm', "I'm still working it out. I came here for a fresh start.",
+          "That's a good reason to be anywhere. Welcome.", 'Hm. Okay.'),
+        ch('bold', 'Honestly? Meeting interesting people. So far, it is going well.',
+          "Okay, I see you. That's a good line, and you delivered it well.", 'Hm. Smooth, but I am not sure.'),
+      ],
+    },
+    {
+      line: "Okay, truth time. {week}. Have you ever been that embarrassed in front of a crowd?",
+      choices: [
+        ch('banter', 'I once tripped over my own shoelaces in front of a tour group. They applauded.',
+          'They applauded?! You should do that for a living.', 'Hm. Okay.'),
+        ch('bold', "Not yet. But I'm about to be, because I'm going to ask you to teach me a chord.",
+          "Ha! Okay. Come here. Hold it like this.", 'Hm. Not today, maybe.'),
+        ch('neg', 'You get paid in half a sandwich and you call that embarrassing? That sounds like a good lunch.',
+          "...Okay. It was a good sandwich.", "Hm. That's not funny."),
+        ch('flat', 'No. Not really.', 'Hm. Okay.', 'Right.'),
+      ],
+    },
+  ],
+
+  later: [
+    {
+      id: 'busker-l1',
+      line: 'I wrote a new verse this week. Want to hear it and tell me the truth?',
+      choices: [
+        ch('curious', 'Yes. What is it about?',
+          'About a stranger who stood there for a whole song. Guess who.', 'Hm. Nothing special.', { q: 0.5 }),
+        ch('banter', "Only if it's about me, and only if I come off well.",
+          "You come off... memorable. That's the best I can do.", 'Hm. Not everything is about you.'),
+        ch('neg', "The truth? Probably that you're better at talking than songwriting.",
+          "Ouch. Okay, let me prove you wrong.", "Wow. That's harsh."),
+        ch('warm', "Honestly, I'd listen to anything you wrote.",
+          "That's the nicest thing anybody's said all week.", 'Aw. Thanks.'),
+      ],
+    },
+    {
+      id: 'busker-l2',
+      line: 'Quick: name a song that describes your week.',
+      choices: [
+        ch('banter', "Something with a lot of dramatic strings and one sad trombone.",
+          'The sad trombone! Perfect.', 'Hm. Okay.'),
+        ch('bold', "Whatever you're about to play. I trust you.",
+          "Okay, I like that. Here goes.", 'Hm. Fine.'),
+        ch('neg', "I'd say 'a very long drum solo', because that's what your jokes sound like.",
+          "Wow. A drum solo! Okay, that's good. I'm using that.", "Hm. That's a bit mean."),
+        ch('flat', "I don't know any songs.", 'Hm. Okay.', 'Right.'),
+      ],
+    },
+    {
+      id: 'busker-l3',
+      line: "Be honest: could you ever do what I do? Play for strangers, not knowing if anyone's going to stop?",
+      choices: [
+        ch('warm', "I don't think I'd be brave enough. It takes courage to play like nobody's judging.",
+          "That's the best way anyone's ever put it. Thank you.", 'Hm. Maybe.'),
+        ch('bold', 'Give me the guitar and I will find out.',
+          "Ha! Here. Don't break it.", 'Hm. Not that one.'),
+        ch('banter', "I'd last about thirty seconds before I pretended my phone was ringing.",
+          'Thirty seconds is generous. I would give you ten.', 'Hm. Okay.'),
+        ch('rude', "It doesn't look that hard.", null, "Wow. Okay. Try it, then."),
+      ],
+    },
+  ],
+
+  texts: [
+    {
+      id: 'busker-t1',
+      line: "Playing at the metro in an hour. Come and heckle me properly.",
+      choices: [
+        ch('bold', "I'll be right at the front. Make it good.",
+          "Now that's the energy I like. See you there.", 'Hm. I might not be able to make it.'),
+        ch('banter', "Heckling is my second favorite hobby after judging musicians.",
+          "Ha. Don't be gentle. I can take it.", 'Hm. Okay.'),
+        ch('neg', "Heckle you? I'm going to request a song just to watch you suffer.",
+          "Bring it. I'll sing it with a smile.", 'Wow. Okay.'),
+        ch('flat', 'Maybe.', 'Hm. Okay.', 'Okay.'),
+      ],
+    },
+    {
+      id: 'busker-t2',
+      line: 'Someone just requested a song I wrote. A STRANGER knew the words. I am shaking.',
+      choices: [
+        ch('warm', "That's amazing. You deserve it. I'm really proud of you.",
+          "...Okay, that's got me emotional. Thank you.", 'Aw. Thanks.'),
+        ch('banter', "Obviously. You are a star. I always said so. Three times.",
+          'You said it once. But I will accept three.', 'Hm. Okay.'),
+        ch('neg', 'A stranger knew the words? That stranger has very low standards.',
+          "Low standards! He sang every word. He cried.", "Hm. That's not what I needed to hear."),
+        ch('bold', "That's exactly what I expected. When do I get a signed copy?",
+          "Ha! For you? A hand-drawn one. Prepare to be disappointed.", 'Hm. Maybe.'),
+      ],
+    },
+    {
+      id: 'busker-t3',
+      line: 'Give me a line for a song. Anything. The worse the better.',
+      choices: [
+        ch('banter', "'Baby, you're like a croissant: flaky, warm, and I want more.'",
+          'HA! That is awful. I am writing it down.', "Hm. That's... really bad."),
+        ch('warm', "'The streets are loud, but I still hear you.'",
+          "...Oh. That's actually good. Hold on, I'm writing it.", 'Hm. Nice.'),
+        ch('neg', "'My guitar is out of tune, but at least it's honest.'",
+          "Honest! That's brutal. I might use it.", 'Wow. Okay.'),
+        ch('flat', 'I do not write songs.', 'Hm. Okay.', 'Okay.'),
+      ],
+    },
+  ],
+};

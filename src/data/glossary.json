@@ -1,0 +1,36 @@
+{
+ "_readme": "Words that might be unfamiliar. They're underlined wherever they appear in chat text (hover for the meaning) and listed in the in-game 'Game words' window. Longer phrases win over shorter ones.",
+ "groups": [
+  {
+   "name": "Game words",
+   "entries": [
+    { "term": "rizz", "meaning": "Charm. How smoothly you chat with someone you like." },
+    { "term": "W RIZZ", "meaning": "A smooth, successful move. 'W' means win." },
+    { "term": "ICK", "meaning": "A cringe moment that turns someone off." },
+    { "term": "mid", "meaning": "So-so. Not good, not bad." },
+    { "term": "banter", "meaning": "Playful, friendly back-and-forth. Quick jokes, not insults." },
+    { "term": "neg", "meaning": "A light, playful tease meant to be fun, not mean. It works best once you've built some rapport." },
+    { "term": "rapport", "meaning": "How comfortable and connected you two feel." },
+    { "term": "yapper", "meaning": "Someone who talks a lot." },
+    { "term": "lowkey", "meaning": "Quietly or subtly." },
+    { "term": "main character", "meaning": "The star of the story. Someone who acts confident and special." },
+    { "term": "vibes", "meaning": "The feeling or mood someone gives off." },
+    { "term": "fit", "meaning": "Outfit, as in 'nice fit'." }
+   ]
+  },
+  {
+   "name": "Paris signs you'll see",
+   "entries": [
+    { "term": "boulangerie", "meaning": "Bakery." },
+    { "term": "fleuriste", "meaning": "Flower shop." },
+    { "term": "librairie", "meaning": "Bookshop." },
+    { "term": "fromagerie", "meaning": "Cheese shop." },
+    { "term": "pharmacie", "meaning": "Pharmacy." },
+    { "term": "galerie", "meaning": "Art gallery." },
+    { "term": "crêperie", "meaning": "A place that serves crêpes (thin pancakes)." },
+    { "term": "métro", "meaning": "The Paris subway." },
+    { "term": "bouquinistes", "meaning": "The green bookstalls along the river Seine." }
+   ]
+  }
+ ]
+}

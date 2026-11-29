@@ -1,0 +1,18 @@
+/* Easter egg: the live 3D flashback. The picture is a circle (an "iris") that opens out of the scrunchie and closes onto the tear. */
+.fb { position: fixed; inset: 0; z-index: 300; pointer-events: auto; clip-path: circle(0px at 50% 50%); }
+.fb-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #000; }
+.fb-fade { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .8s; pointer-events: none; }
+.fb-fade.on { opacity: 1; }
+.fb-esc { position: absolute; bottom: 8px; right: 12px; font-size: .7rem; color: #fff; opacity: .25; font-weight: 700; pointer-events: none; }
+/* the thin glowing edge of the iris, sized and eased exactly like the circle it follows */
+.fb-ring { position: fixed; z-index: 301; left: 50%; top: 50%; width: 0; height: 0; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; opacity: 0;
+  border: 2px solid rgba(255, 246, 224, .95); box-shadow: 0 0 18px 4px rgba(255, 226, 170, .55), inset 0 0 18px 2px rgba(255, 226, 170, .3); }
+/* a warm white pulse as the memory hits */
+.fb-flash { position: fixed; inset: 0; z-index: 299; pointer-events: none; opacity: 0; animation: fb-flash .95s ease-out forwards;
+  background: radial-gradient(circle at var(--fx, 50%) var(--fy, 50%), rgba(255, 247, 228, .97), rgba(255, 231, 190, .65) 35%, rgba(255, 226, 170, 0) 72%); }
+@keyframes fb-flash { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+/* the HUD slides away while the memory plays and slides back after */
+.hud-top, .hint { transition: opacity .5s, transform .5s; }
+body.fb-intro .hud-top, body.fb-intro .hint { opacity: 0; transform: translateY(-16px); pointer-events: none; }
+body.fb-intro .hud-top > * { pointer-events: none; }
+body.fb-intro .hint { transform: translateY(16px); }

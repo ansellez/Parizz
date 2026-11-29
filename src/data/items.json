@@ -1,0 +1,724 @@
+{
+ "_readme": "Add an item by appending an entry to \"items\". Fields: id (unique), category, name, unlock (null or {type: wRizz|chatsCompleted, count, hint}). Colourable categories (hair via palettes.hair, top/bottom/shoes/glasses/accessory via palettes.clothes) take a default \"color\". New 3D shapes need a \"style\" handled in src/avatar/builder.js.",
+ "categories": [
+  "skin",
+  "height",
+  "build",
+  "eyes",
+  "brows",
+  "mouth",
+  "extra",
+  "glasses",
+  "hair",
+  "top",
+  "bottom",
+  "shoes",
+  "accessory"
+ ],
+ "palettes": {
+  "hair": [
+   "#1b1210",
+   "#2b1b12",
+   "#4a2e1c",
+   "#7a4a2a",
+   "#a5522a",
+   "#d9a05b",
+   "#f0d58c",
+   "#e8e4dc",
+   "#9aa0a6",
+   "#ff7eb6",
+   "#74b9ff",
+   "#a29bfe",
+   "#55efc4",
+   "#e74c3c"
+  ],
+  "clothes": [
+   "#ffffff",
+   "#2d3436",
+   "#636e72",
+   "#e74c3c",
+   "#e17055",
+   "#fdcb6e",
+   "#f2c14e",
+   "#2ecc71",
+   "#00b894",
+   "#4a90e2",
+   "#3b5b92",
+   "#6c5ce7",
+   "#ff7eb6",
+   "#f6c1d9",
+   "#cbb89d",
+   "#6d4c41"
+  ]
+ },
+ "items": [
+  {
+   "id": "skin_porcelain",
+   "category": "skin",
+   "name": "Porcelain",
+   "unlock": null,
+   "hex": "#FBE4D6"
+  },
+  {
+   "id": "skin_fair",
+   "category": "skin",
+   "name": "Fair",
+   "unlock": null,
+   "hex": "#F6D3B8"
+  },
+  {
+   "id": "skin_light",
+   "category": "skin",
+   "name": "Light",
+   "unlock": null,
+   "hex": "#EFC29E"
+  },
+  {
+   "id": "skin_sand",
+   "category": "skin",
+   "name": "Sand",
+   "unlock": null,
+   "hex": "#E4B084"
+  },
+  {
+   "id": "skin_honey",
+   "category": "skin",
+   "name": "Honey",
+   "unlock": null,
+   "hex": "#D79F6A"
+  },
+  {
+   "id": "skin_tan",
+   "category": "skin",
+   "name": "Tan",
+   "unlock": null,
+   "hex": "#C68642"
+  },
+  {
+   "id": "skin_caramel",
+   "category": "skin",
+   "name": "Caramel",
+   "unlock": null,
+   "hex": "#B1763F"
+  },
+  {
+   "id": "skin_brown",
+   "category": "skin",
+   "name": "Brown",
+   "unlock": null,
+   "hex": "#9A6234"
+  },
+  {
+   "id": "skin_umber",
+   "category": "skin",
+   "name": "Umber",
+   "unlock": null,
+   "hex": "#82502B"
+  },
+  {
+   "id": "skin_espresso",
+   "category": "skin",
+   "name": "Espresso",
+   "unlock": null,
+   "hex": "#69401F"
+  },
+  {
+   "id": "skin_deep",
+   "category": "skin",
+   "name": "Deep",
+   "unlock": null,
+   "hex": "#4F2F18"
+  },
+  {
+   "id": "skin_ebony",
+   "category": "skin",
+   "name": "Ebony",
+   "unlock": null,
+   "hex": "#3A2111"
+  },
+  {
+   "id": "height_short",
+   "category": "height",
+   "name": "Short",
+   "unlock": null,
+   "scale": 0.88
+  },
+  {
+   "id": "height_regular",
+   "category": "height",
+   "name": "Regular",
+   "unlock": null,
+   "scale": 1
+  },
+  {
+   "id": "height_tall",
+   "category": "height",
+   "name": "Tall",
+   "unlock": null,
+   "scale": 1.12
+  },
+  {
+   "id": "build_slim",
+   "category": "build",
+   "name": "Slim",
+   "unlock": null,
+   "scale": 0.86
+  },
+  {
+   "id": "build_regular",
+   "category": "build",
+   "name": "Regular",
+   "unlock": null,
+   "scale": 1
+  },
+  {
+   "id": "build_chunky",
+   "category": "build",
+   "name": "Chunky",
+   "unlock": null,
+   "scale": 1.2
+  },
+  {
+   "id": "eyes_dot",
+   "category": "eyes",
+   "name": "Dot",
+   "unlock": null,
+   "style": "dot"
+  },
+  {
+   "id": "eyes_oval",
+   "category": "eyes",
+   "name": "Oval",
+   "unlock": null,
+   "style": "oval"
+  },
+  {
+   "id": "eyes_big",
+   "category": "eyes",
+   "name": "Anime",
+   "unlock": null,
+   "style": "big"
+  },
+  {
+   "id": "eyes_sleepy",
+   "category": "eyes",
+   "name": "Sleepy",
+   "unlock": null,
+   "style": "sleepy"
+  },
+  {
+   "id": "eyes_cat",
+   "category": "eyes",
+   "name": "Cat",
+   "unlock": null,
+   "style": "cat"
+  },
+  {
+   "id": "eyes_lashes",
+   "category": "eyes",
+   "name": "Lashes",
+   "unlock": null,
+   "style": "lashes"
+  },
+  {
+   "id": "brows_straight",
+   "category": "brows",
+   "name": "Straight",
+   "unlock": null,
+   "style": "straight"
+  },
+  {
+   "id": "brows_arched",
+   "category": "brows",
+   "name": "Arched",
+   "unlock": null,
+   "style": "arched"
+  },
+  {
+   "id": "brows_thick",
+   "category": "brows",
+   "name": "Thick",
+   "unlock": null,
+   "style": "thick"
+  },
+  {
+   "id": "brows_angled",
+   "category": "brows",
+   "name": "Angled",
+   "unlock": null,
+   "style": "angled"
+  },
+  {
+   "id": "mouth_smile",
+   "category": "mouth",
+   "name": "Smile",
+   "unlock": null,
+   "style": "smile"
+  },
+  {
+   "id": "mouth_neutral",
+   "category": "mouth",
+   "name": "Chill",
+   "unlock": null,
+   "style": "neutral"
+  },
+  {
+   "id": "mouth_grin",
+   "category": "mouth",
+   "name": "Grin",
+   "unlock": null,
+   "style": "grin"
+  },
+  {
+   "id": "mouth_smirk",
+   "category": "mouth",
+   "name": "Smirk",
+   "unlock": null,
+   "style": "smirk"
+  },
+  {
+   "id": "mouth_cat",
+   "category": "mouth",
+   "name": "Cat Mouth",
+   "unlock": null,
+   "style": "cat"
+  },
+  {
+   "id": "mouth_pout",
+   "category": "mouth",
+   "name": "Pout",
+   "unlock": null,
+   "style": "pout"
+  },
+  {
+   "id": "extra_blush",
+   "category": "extra",
+   "name": "Blush",
+   "unlock": null,
+   "style": "blush"
+  },
+  {
+   "id": "extra_freckles",
+   "category": "extra",
+   "name": "Freckles",
+   "unlock": null,
+   "style": "freckles"
+  },
+  {
+   "id": "extra_beautymark",
+   "category": "extra",
+   "name": "Beauty Mark",
+   "unlock": null,
+   "style": "beautymark"
+  },
+  {
+   "id": "glasses_round",
+   "category": "glasses",
+   "name": "Round Glasses",
+   "unlock": null,
+   "style": "round",
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "glasses_square",
+   "category": "glasses",
+   "name": "Square Glasses",
+   "unlock": null,
+   "style": "square",
+   "color": "#1f3a5f"
+  },
+  {
+   "id": "glasses_sunglasses",
+   "category": "glasses",
+   "name": "Sunglasses",
+   "unlock": null,
+   "style": "sunglasses",
+   "color": "#111111"
+  },
+  {
+   "id": "glasses_maincharacter",
+   "category": "glasses",
+   "name": "\"Main Character\" Sunglasses",
+   "unlock": {
+    "type": "wRizz",
+    "count": 5,
+    "hint": "Earn 5 W RIZZ moments"
+   },
+   "style": "main",
+   "color": "#f2c14e",
+   "desc": "The \"main character\" is the star of the story."
+  },
+  {
+   "id": "hair_buzz",
+   "category": "hair",
+   "name": "Buzz Cut",
+   "unlock": null,
+   "style": "buzz"
+  },
+  {
+   "id": "hair_twoblock",
+   "category": "hair",
+   "name": "Two-Block",
+   "unlock": null,
+   "style": "twoblock"
+  },
+  {
+   "id": "hair_sidepart",
+   "category": "hair",
+   "name": "Side Part",
+   "unlock": null,
+   "style": "sidepart"
+  },
+  {
+   "id": "hair_curtain",
+   "category": "hair",
+   "name": "Curtain Bangs",
+   "unlock": null,
+   "style": "curtain"
+  },
+  {
+   "id": "hair_bob",
+   "category": "hair",
+   "name": "Bob",
+   "unlock": null,
+   "style": "bob"
+  },
+  {
+   "id": "hair_long",
+   "category": "hair",
+   "name": "Long Straight",
+   "unlock": null,
+   "style": "long"
+  },
+  {
+   "id": "hair_ponytail",
+   "category": "hair",
+   "name": "Ponytail",
+   "unlock": null,
+   "style": "ponytail"
+  },
+  {
+   "id": "hair_buns",
+   "category": "hair",
+   "name": "Space Buns",
+   "unlock": null,
+   "style": "buns",
+   "desc": "Two small buns on top of the head."
+  },
+  {
+   "id": "hair_curly",
+   "category": "hair",
+   "name": "Curly",
+   "unlock": null,
+   "style": "curly"
+  },
+  {
+   "id": "hair_braids",
+   "category": "hair",
+   "name": "Braids",
+   "unlock": null,
+   "style": "braids"
+  },
+  {
+   "id": "hair_mullet",
+   "category": "hair",
+   "name": "Mullet",
+   "unlock": null,
+   "style": "mullet",
+   "desc": "Short on top and sides, long at the back."
+  },
+  {
+   "id": "hair_bald",
+   "category": "hair",
+   "name": "Bald",
+   "unlock": null,
+   "style": "bald"
+  },
+  {
+   "id": "top_tee",
+   "category": "top",
+   "name": "Tee",
+   "unlock": null,
+   "style": "tee",
+   "color": "#4a90e2"
+  },
+  {
+   "id": "top_hoodie",
+   "category": "top",
+   "name": "Hoodie",
+   "unlock": null,
+   "style": "hoodie",
+   "color": "#6c5ce7"
+  },
+  {
+   "id": "top_polo",
+   "category": "top",
+   "name": "Polo",
+   "unlock": null,
+   "style": "polo",
+   "color": "#2ecc71"
+  },
+  {
+   "id": "top_buttonup",
+   "category": "top",
+   "name": "Button-Up",
+   "unlock": null,
+   "style": "buttonup",
+   "color": "#f5f5f5"
+  },
+  {
+   "id": "top_crop",
+   "category": "top",
+   "name": "Crop Top",
+   "unlock": null,
+   "style": "crop",
+   "color": "#ff7eb6"
+  },
+  {
+   "id": "top_blazer",
+   "category": "top",
+   "name": "Blazer",
+   "unlock": null,
+   "style": "blazer",
+   "color": "#2d3436"
+  },
+  {
+   "id": "top_jersey",
+   "category": "top",
+   "name": "Jersey",
+   "unlock": null,
+   "style": "jersey",
+   "color": "#e74c3c",
+   "desc": "A sports shirt, like a football jersey."
+  },
+  {
+   "id": "top_lowkey",
+   "category": "top",
+   "name": "\"Lowkey Charming\" Hoodie",
+   "unlock": {
+    "type": "chatsCompleted",
+    "count": 2,
+    "hint": "Finish 2 chats"
+   },
+   "style": "hoodie",
+   "color": "#f6c1d9",
+   "desc": "\"Lowkey\" means quietly or subtly."
+  },
+  {
+   "id": "bottom_shorts",
+   "category": "bottom",
+   "name": "Shorts",
+   "unlock": null,
+   "style": "shorts",
+   "color": "#8e9aaf"
+  },
+  {
+   "id": "bottom_jeans",
+   "category": "bottom",
+   "name": "Jeans",
+   "unlock": null,
+   "style": "jeans",
+   "color": "#3b5b92"
+  },
+  {
+   "id": "bottom_cargo",
+   "category": "bottom",
+   "name": "Cargo Pants",
+   "unlock": null,
+   "style": "cargo",
+   "color": "#7a6a4f"
+  },
+  {
+   "id": "bottom_skirt",
+   "category": "bottom",
+   "name": "Skirt",
+   "unlock": null,
+   "style": "skirt",
+   "color": "#b56576"
+  },
+  {
+   "id": "bottom_pleated",
+   "category": "bottom",
+   "name": "Pleated Pants",
+   "unlock": null,
+   "style": "pleated",
+   "color": "#cbb89d"
+  },
+  {
+   "id": "shoes_sneakers",
+   "category": "shoes",
+   "name": "Sneakers",
+   "unlock": null,
+   "style": "sneakers",
+   "color": "#f5f5f5"
+  },
+  {
+   "id": "shoes_slides",
+   "category": "shoes",
+   "name": "Slides",
+   "unlock": null,
+   "style": "slides",
+   "color": "#2d3436",
+   "desc": "Slides are open backless sandals."
+  },
+  {
+   "id": "shoes_boots",
+   "category": "shoes",
+   "name": "Boots",
+   "unlock": null,
+   "style": "boots",
+   "color": "#6d4c41"
+  },
+  {
+   "id": "shoes_loafers",
+   "category": "shoes",
+   "name": "Loafers",
+   "unlock": null,
+   "style": "loafers",
+   "color": "#3e2723"
+  },
+  {
+   "id": "accessory_cap",
+   "category": "accessory",
+   "name": "Cap",
+   "unlock": null,
+   "style": "cap",
+   "slot": "head",
+   "color": "#e74c3c"
+  },
+  {
+   "id": "accessory_bucket",
+   "category": "accessory",
+   "name": "Bucket Hat",
+   "unlock": null,
+   "style": "bucket",
+   "slot": "head",
+   "color": "#a3c9a8"
+  },
+  {
+   "id": "accessory_beanie",
+   "category": "accessory",
+   "name": "Beanie",
+   "unlock": null,
+   "style": "beanie",
+   "slot": "head",
+   "color": "#e17055"
+  },
+  {
+   "id": "accessory_headphones",
+   "category": "accessory",
+   "name": "Headphones",
+   "unlock": null,
+   "style": "headphones",
+   "slot": "head",
+   "color": "#2d3436"
+  },
+  {
+   "id": "accessory_earrings",
+   "category": "accessory",
+   "name": "Earrings",
+   "unlock": null,
+   "style": "earrings",
+   "slot": "earring",
+   "color": "#f2c14e"
+  },
+  {
+   "id": "accessory_chain",
+   "category": "accessory",
+   "name": "Chain Necklace",
+   "unlock": null,
+   "style": "chain",
+   "slot": "neck",
+   "color": "#f2c14e"
+  },
+  {
+   "id": "accessory_tote",
+   "category": "accessory",
+   "name": "Tote Bag",
+   "unlock": null,
+   "style": "tote",
+   "slot": "bag",
+   "color": "#f1e4c9"
+  },
+  {
+   "id": "accessory_backpack",
+   "category": "accessory",
+   "name": "Backpack",
+   "unlock": null,
+   "style": "backpack",
+   "slot": "bag",
+   "color": "#00b894"
+  },
+  {
+   "id": "accessory_boba",
+   "category": "accessory",
+   "name": "Bubble Tea",
+   "unlock": null,
+   "style": "boba",
+   "slot": "hand",
+   "color": "#e0b98a",
+   "desc": "Milk tea with chewy tapioca pearls."
+  },
+  {
+   "id": "accessory_kopi",
+   "category": "accessory",
+   "name": "Coffee Cup",
+   "unlock": null,
+   "style": "kopi",
+   "slot": "hand",
+   "color": "#f5f5f5",
+   "desc": "A takeaway coffee, held in your hand."
+  },
+  {
+   "id": "accessory_kopiking",
+   "category": "accessory",
+   "name": "\"Café King/Queen\" Cup",
+   "unlock": {
+    "type": "chatsCompleted",
+    "count": 1,
+    "hint": "Finish your first chat"
+   },
+   "style": "kopiking",
+   "slot": "hand",
+   "color": "#f2c14e",
+   "desc": "A golden coffee cup with a little crown. Only for the café royalty."
+  },
+  {
+   "id": "accessory_basketball",
+   "category": "accessory",
+   "name": "Basketball",
+   "unlock": null,
+   "style": "basketball",
+   "slot": "hand",
+   "color": "#e8772e",
+   "desc": "Press B to dribble and F to shoot. There is a hoop in the plaza."
+  },
+  {
+   "id": "accessory_sparkle",
+   "category": "accessory",
+   "name": "Sparkle Aura",
+   "unlock": {
+    "type": "wRizz",
+    "count": 15,
+    "hint": "Earn 15 W RIZZ moments"
+   },
+   "style": "sparkle",
+   "slot": "aura",
+   "color": "#ffe27a"
+  },
+  {
+   "id": "accessory_yapper",
+   "category": "accessory",
+   "name": "\"Certified Yapper\" Badge",
+   "unlock": {
+    "type": "chatsCompleted",
+    "count": 4,
+    "hint": "Finish 4 chats"
+   },
+   "style": "yapper",
+   "slot": "badge",
+   "color": "#f2c14e",
+   "desc": "A yapper is someone who talks a lot."
+  }
+ ]
+}
