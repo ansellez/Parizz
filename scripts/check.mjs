@@ -194,8 +194,12 @@ if (grouped < 60 || grouped > 140) fail(`about 1 in 4 people should come with a 
   if (regulars.some((p) => peopleMod.ratingFor(p) < 7 || peopleMod.ratingFor(p) > 10)) fail('club regulars must be rated 7-10');
   if (peopleMod.streetPeople(pool).some((p) => p.venue === 'club') || peopleMod.streetPeople(pool).length !== peopleMod.POOL_SIZE) fail('street pool should exclude club people');
   if (new Set(pool.people.map((p) => p.name)).size !== pool.people.length) fail('every person in the pool needs a unique name');
-  const names = (await import(pathToFileURL(path.join(root, 'src/game/people.js')).href)).generatePool('women', 99).people;
-  if (names.some((p) => !p.name || p.name.startsWith('Guest'))) fail('ran out of names for an all-women pool');
+  // every "Match with" setting, many cities: no stand-in names ("Guest3", "Star4"), no repeats, and the stage performers get real names too
+  for (const looking of ['men', 'women', 'anyone']) for (let seed = 1; seed <= 25; seed++) {
+    const city = peopleMod.generatePool(looking, seed).people;
+    if (city.some((p) => !p.name || /^(Guest|Star)\d+$/.test(p.name))) fail(`ran out of names in a "${looking}" city (seed ${seed}): ${city.filter((p) => /^(Guest|Star)\d+$/.test(p.name)).map((p) => p.name).join(', ')}`);
+    if (new Set(city.map((p) => p.name)).size !== city.length) fail(`duplicate names in a "${looking}" city (seed ${seed})`);
+  }
   {
     for (const [i, b] of clubMod.CLUB_BEATS.entries()) checkBeat(`club beat ${i + 1}`, b, { needsAllReplies: false });
     const person = regulars[0];

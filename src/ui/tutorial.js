@@ -1,6 +1,7 @@
 // The tutorial is played, not read: you walk up to a glowing person, approach them, and a small callout points at
 // whatever matters right now (one ring, a few words). Skipping (✕, Esc, or opening the menu) removes everything it added.
 import { hideCoach } from './coach.js';
+import { getSettings } from '../game/settings.js';
 
 const KEY = 'rizz.tutorial.v1';
 
@@ -120,6 +121,7 @@ export function startGuidedTutorial({ town, pickGuide, onEnd }) {
   window.addEventListener('keydown', onKey);
 
   const until = async (cond) => { while (!ended && !cond()) await sleep(150); };
+  const chatClosed = () => !document.querySelector('.chat');
   const waitEvent = (name) => new Promise((resolve) => {
     if (seen.has(name)) { seen.delete(name); return resolve(); }
     waiters.set(name, resolve);
@@ -179,12 +181,14 @@ export function startGuidedTutorial({ town, pickGuide, onEnd }) {
       await waitEvent('chatStart');
       if (ended) return;
       say('👀 Watch their face', { at: '.chat', side: 'above', ring: false });
-      await waitEvent('replied');
+      await Promise.race([waitEvent('replied'), until(chatClosed)]);          // the chat can end before they reply (time up, walked away)
       if (ended) return;
       tip.hide();
-      await until(() => document.querySelector('.coach-card'));
-      say('💡 Why it worked', { at: '.coach-card', side: 'left', ok: true });
-      await gotIt();
+      await until(() => document.querySelector('.coach-card') || chatClosed() || !getSettings().coach); // no card ever comes if coaching is off
+      if (document.querySelector('.coach-card')) {
+        say('💡 Why it worked', { at: '.coach-card', side: 'left', ok: true });
+        await gotIt();
+      }
     } else {
       say('😅 Happens. Try someone else', { ok: true });
       await gotIt();

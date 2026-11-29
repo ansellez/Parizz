@@ -7,7 +7,9 @@ export function quirkLine(person, rating) {
   const q = person?.quirks || {};
   const bits = [];
   if (q.fav) bits.push(`still talks about ${q.fav}`);
-  if (q.week) bits.push(`and once told you about the week ${q.week}`);
+  // The weekly stories are written the way they would say them ("I ran out of croissants…"), so they go in quotes rather than into our sentence.
+  // Straight quotes inside the story become single curly ones, so the nesting reads cleanly.
+  if (q.week) bits.push(`and once told you: “This week ${q.week.replace(/"([^"]*)"/g, '‘$1’')}.”`);
   return bits.length ? bits.join(' ') : 'is still a mystery in the best way';
 }
 

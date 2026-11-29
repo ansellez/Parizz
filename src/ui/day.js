@@ -10,7 +10,7 @@ export function showDaySummary({ day, log, last = false, skills = null, onNext }
   m.className = 'modal day-modal';
   const rows = log.length
     ? log.map((l) => `<div class="day-row"><b>${esc(l.name)}</b><span>${l.gotNumber ? '📱 got their number' : l.setMeetup ? '💌 plan for tomorrow' : l.tier === 'connect' ? '💛 really clicked' : l.tier === 'friend' ? '🙂 friendly' : '😬 awkward'}</span></div>`).join('')
-    : '<p style="font-weight:700;opacity:.7">You didn\'t talk to anyone today. Tomorrow is a fresh start.</p>';
+    : `<p style="font-weight:700;opacity:.7">You didn't talk to anyone today.${last ? '' : ' Tomorrow is a fresh start.'}</p>`;
   m.innerHTML = `
     <div class="card" style="max-width:440px;width:calc(100% - 24px);text-align:left">
       <div style="font-size:2.6rem;text-align:center">🌙</div>

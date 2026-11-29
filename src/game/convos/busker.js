@@ -13,7 +13,7 @@ export default {
     down: ['Yikes.', "Tough crowd. And that's you.", 'Not your best.'],
   },
   quirks: {
-    fav: ['jazz covers', 'old French songs', 'my own half-finished songs'],
+    fav: ['jazz covers', 'old French songs', 'half-finished original songs'],
     week: [
       'a man requested the same song three times and then asked for a refund',
       'a toddler out-danced everyone in the plaza',

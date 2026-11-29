@@ -10,18 +10,29 @@ export const PERFORMER_SIZE = 6;
 
 const WOMEN = ['Camille', 'Léa', 'Chloé', 'Manon', 'Inès', 'Jade', 'Zoé', 'Lucie', 'Emma', 'Sofia', 'Nadia', 'Amara', 'Yuki', 'Mei', 'Priya', 'Elena', 'Clara', 'Alice', 'Nora', 'Salomé', 'Maya', 'Louise', 'Anaïs', 'Juliette', 'Rosa', 'Ava', 'Thalia', 'Selin', 'Ilona', 'Margaux', 'Eva', 'Lina', 'Hana', 'Mira', 'Noor', 'Agathe', 'Colette', 'Daria', 'Fiona', 'Gaia', 'Lola', 'Romy'];
 const MEN = ['Lucas', 'Hugo', 'Louis', 'Théo', 'Nathan', 'Jules', 'Arthur', 'Adam', 'Malik', 'Mateo', 'Kenji', 'Raj', 'Omar', 'Luca', 'Antoine', 'Mathis', 'Gabriel', 'Léo', 'Noah', 'Samuel', 'Yann', 'Ethan', 'Rémi', 'Victor', 'Elias', 'Tom', 'Max', 'Pablo', 'Idris', 'Joon', 'Felix', 'Oscar', 'Dario', 'Karim', 'Sacha', 'Basile', 'Nico', 'Alex', 'Étienne', 'Ravi', 'Jonas', 'Milo'];
-const MORE_WOMEN = ['Océane', 'Violette', 'Anouk', 'Stella', 'Céleste', 'Ambre', 'Leïla', 'Sacha', 'Mathilde', 'Cléo', 'Roxane', 'Esmée', 'Tess', 'Yasmine', 'Noémie', 'Pauline', 'Linh', 'Dalia', 'Maëlle', 'Ivy'];
-const MORE_MEN = ['Gaspard', 'Lorenzo', 'Axel', 'Enzo', 'Maxime', 'Valentin', 'Soren', 'Dorian', 'Ismaël', 'Rafael', 'Bastien', 'Anton', 'Kévin', 'Marius', 'Tiago', 'Cyril', 'Zack', 'Benoît', 'Amir', 'Remy'];
+// Each gender needs at least POOL_SIZE + CLUB_SIZE + PERFORMER_SIZE (64) names, because "Match with: Men" or "Women" makes the whole city one gender.
+const MORE_WOMEN = ['Océane', 'Violette', 'Anouk', 'Stella', 'Céleste', 'Ambre', 'Leïla', 'Sacha', 'Mathilde', 'Cléo', 'Roxane', 'Esmée', 'Tess', 'Yasmine', 'Noémie', 'Pauline', 'Linh', 'Dalia', 'Maëlle', 'Ivy',
+  'Apolline', 'Bérénice', 'Capucine', 'Eloïse', 'Garance', 'Héloïse', 'Joséphine', 'Lou', 'Nina', 'Olga', 'Thaïs', 'Zélie'];
+const MORE_MEN = ['Gaspard', 'Lorenzo', 'Axel', 'Enzo', 'Maxime', 'Valentin', 'Soren', 'Dorian', 'Ismaël', 'Rafael', 'Bastien', 'Anton', 'Kévin', 'Marius', 'Tiago', 'Cyril', 'Zack', 'Benoît', 'Amir', 'Remy',
+  'Augustin', 'Baptiste', 'Clément', 'Damien', 'Émile', 'Florian', 'Guillaume', 'Hector', 'Ibrahim', 'Joaquin', 'Lenny', 'Nolan'];
+
+/** The next name nobody in the city has yet, for this gender. (A name that appears on both lists, like Sacha, is only used once.) */
+function takeName(list, used, fallback) {
+  while (list.length) { const n = list.pop(); if (!used.has(n)) { used.add(n); return n; } }
+  used.add(fallback);
+  return fallback;
+}
 
 export function generatePool(lookingFor, seed = (Math.random() * 1e9) | 0) {
   const rng = mulberry32(seed);
   const women = shuffle([...WOMEN, ...MORE_WOMEN], rng), men = shuffle([...MEN, ...MORE_MEN], rng);
+  const used = new Set();
   const people = [];
   for (let i = 0; i < POOL_SIZE; i++) {
     const gender = lookingFor === 'men' ? 'man' : lookingFor === 'women' ? 'woman' : rng() < 0.5 ? 'man' : 'woman';
     const archetype = ARCHETYPE_IDS[i % ARCHETYPE_IDS.length];
     const arch = ARCHETYPES[archetype];
-    const name = gender === 'man' ? men.pop() : women.pop();
+    const name = takeName(gender === 'man' ? men : women, used, 'Guest' + i);
     // Everyone is a little different from their archetype: a personal nudge to what they enjoy.
     const j = () => pick([-0.5, 0, 0, 0.5], rng);
     people.push({
@@ -54,7 +65,7 @@ export function addClubPeople(pool) {
     const j = () => pick([-0.5, 0, 0, 0.5], rng);
     pool.people.push({
       id: 'c' + i, venue: 'club', rating: ratings[i % ratings.length],
-      name: (gender === 'man' ? men : women).pop() || 'Guest' + i, gender, archetype, seed: (rng() * 1e9) | 0,
+      name: takeName(gender === 'man' ? men : women, used, 'Guest' + i), gender, archetype, seed: (rng() * 1e9) | 0,
       quirks: { fav: pick(arch.quirks.fav, rng), week: pick(arch.quirks.week, rng) },
       tasteMod: { warm: j(), banter: j(), neg: j(), bold: j() },
     });
@@ -80,7 +91,7 @@ export function addPerformers(pool) {
     const j = () => pick([-0.5, 0, 0, 0.5], rng);
     pool.people.push({
       id: 'f' + i, venue: 'stage', role: 'performer', rating: ratings[i],
-      name: (gender === 'man' ? men : women).pop() || 'Star' + i, gender, archetype: archetypes[i], seed: (rng() * 1e9) | 0,
+      name: takeName(gender === 'man' ? men : women, used, 'Star' + i), gender, archetype: archetypes[i], seed: (rng() * 1e9) | 0,
       quirks: { fav: pick(arch.quirks.fav, rng), week: pick(arch.quirks.week, rng) },
       tasteMod: { warm: j(), banter: j(), neg: j(), bold: j() },
     });
@@ -102,11 +113,26 @@ export function personTaste(person) {
 export function loadPool(lookingFor) {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY));
-    if (raw && raw.lookingFor === lookingFor && raw.people?.length) { let changed = false; if (!raw.people.some((p) => p.venue === 'club')) { addClubPeople(raw); changed = true; } if (!raw.people.some((p) => p.venue === 'stage')) { addPerformers(raw); changed = true; } if (changed) savePool(raw); return raw; }
+    if (raw && raw.lookingFor === lookingFor && raw.people?.length) { let changed = false; if (!raw.people.some((p) => p.venue === 'club')) { addClubPeople(raw); changed = true; } if (!raw.people.some((p) => p.venue === 'stage')) { addPerformers(raw); changed = true; } if (repairOldSave(raw)) changed = true; if (changed) savePool(raw); return raw; }
   } catch { /* fall through */ }
   const fresh = generatePool(lookingFor);
   savePool(fresh);
   return fresh;
+}
+/**
+ * Older saves can hold two things that were fixed later: stand-in names ("Star4", "Guest2") from when a one-gender city ran out
+ * of names, and a busker who liked "my own half-finished songs" (which reads wrong when other people repeat it).
+ */
+function repairOldSave(pool) {
+  let changed = false;
+  const used = new Set(pool.people.map((p) => p.name));
+  const women = shuffle([...WOMEN, ...MORE_WOMEN], mulberry32((pool.seed ^ 0x5eed) >>> 0)).filter((n) => !used.has(n));
+  const men = shuffle([...MEN, ...MORE_MEN], mulberry32((pool.seed ^ 0x5eed) >>> 0)).filter((n) => !used.has(n));
+  for (const p of pool.people) {
+    if (/^(Star|Guest)\d+$/.test(p.name)) { p.name = takeName(p.gender === 'man' ? men : women, used, p.name); changed = true; }
+    if (p.quirks?.fav === 'my own half-finished songs') { p.quirks.fav = 'half-finished original songs'; changed = true; }
+  }
+  return changed;
 }
 export function savePool(p) {
   try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* ignore */ }

@@ -62,7 +62,7 @@ async function partnerScenes({ ending, pool }) {
         <div class="ps-kicker">Partner ${i + 1} of ${ending.partners.length}</div>
         <h2>${esc(p.name)}</h2>
         <div class="ps-sub">your ${esc(p.word)} · ⭐ ${p.rating}${arch ? ' · ' + esc(arch.title) : ''}</div>
-        <p>${esc(p.name)} ${esc(quirkLine(person, p.rating))}.</p>
+        <p>${esc(p.name)} ${esc(quirkLine(person, p.rating)).replace(/(?<![.”])$/, '.')}</p>
         <button class="btn mint big" data-a="next">${i === ending.partners.length - 1 ? 'See your rank →' : 'Next →'}</button>
       </div>`, 'scene');
   }

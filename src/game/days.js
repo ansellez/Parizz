@@ -21,7 +21,8 @@ export const getDay = () => state;
 export const dayFraction = () => Math.min(1, state.clock / DAY_SECONDS);
 export const saveDay = save;
 /** Advance the street clock. Returns true when the day is over. */
-export function tickClock(dt) { state.clock += dt; return state.clock >= DAY_SECONDS; }
+/** Advance the day clock. It stops at the end of the day, so a chat that runs long never pushes it past 5:00. Returns true once time is up. */
+export function tickClock(dt) { state.clock = Math.min(DAY_SECONDS, state.clock + dt); return state.clock >= DAY_SECONDS; }
 export function resetDays() { state = { num: 1, clock: 0, crowd: [] }; save(); }
 
 /** Who's out today: anyone you arranged to meet, most people you know, and fresh faces. */
