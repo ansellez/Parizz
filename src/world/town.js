@@ -41,6 +41,9 @@ const EXTRA_LINES = [
 const KEEPSAKE_POS = new THREE.Vector3(-90.7, 0, 135.3);
 const KEEPSAKE_R = 1.7;
 const KEEPSAKE_DUSK = 0.8;
+const CAM_NEAR = 0.1;
+const TEAR_EYE = { x: -0.12, y: -0.075, z: 0.306 };                       // the same spot on his face as in the flashback's last scene (ui/flashback.js)
+const smooth = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 
 const TOD = [
   { sky: '#a9d8ff', fog: '#cfe6f5', sun: '#fff3d6', sunI: 1.9, hemiI: 1.25, pos: [30, 60, 25] },
@@ -60,7 +63,7 @@ export class Town {
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#a9d8ff');
     this.scene.fog = new THREE.Fog('#cfe6f5', 90, 380);
-    this.camera = new THREE.PerspectiveCamera(55, 1, 0.1, 700);
+    this.camera = new THREE.PerspectiveCamera(55, 1, CAM_NEAR, 700);
 
     this.hemi = new THREE.HemisphereLight(0xffffff, 0xb9ab98, 1.25);
     this.sun = new THREE.DirectionalLight(0xfff3d6, 1.9);
@@ -248,21 +251,69 @@ export class Town {
     f.tear.geometry.dispose(); f.trail.geometry.dispose(); f.mat.dispose(); f.trailMat.dispose();
     this.tearFx = null;
   }
+  /**
+   * Where the tear is, `t` seconds after startTear(), in the head's own space. It starts exactly where the flashback's tear
+   * ended (the bottom of his cheek, same size), hangs there and swells for a moment, then lets go and falls off his chin.
+   */
+  tearPose(t) {
+    const fall = smooth(0, 1, (t - 1.6) / 1.1);
+    return { x: TEAR_EYE.x - 0.004, y: TEAR_EYE.y - 0.2 - fall * fall * 0.35, z: TEAR_EYE.z + 0.002 + fall * 0.08, swell: 1 + 0.25 * smooth(0.4, 1.6, t), fall };
+  }
   updateTear() {
     const f = this.tearFx;
     if (!f) return;
-    const t = (performance.now() - f.start) / 1000;
-    const EYE = { x: -0.12, y: -0.075, z: 0.306 };
-    const run = Math.min(1, t / 1.5), fall = Math.max(0, Math.min(1, (t - 1.5) / 0.9));
-    const e = 0.45 + 0.55 * run * run;                              // it picks up where the memory left off, partway down the cheek
-    f.tear.position.set(EYE.x - 0.004 * e, EYE.y - e * 0.2 - fall * fall * 0.35, EYE.z + 0.002 + fall * 0.08);
-    f.tear.scale.set(0.018, 0.034, 0.0126);
-    f.mat.opacity = 0.95 * (1 - fall);
-    const len = Math.max(0.001, e * 0.2);
-    f.trail.scale.set(0.005, len, 0.002);
-    f.trail.position.set(EYE.x - 0.002 * e, EYE.y - len / 2, EYE.z + 0.0005);
-    f.trailMat.opacity = 0.5 * (1 - fall * 0.8);
-    if (t > 2.6) this.clearTear();
+    const t = (performance.now() - f.start) / 1000, p = this.tearPose(t);
+    f.tear.position.set(p.x, p.y, p.z);
+    f.tear.scale.set(0.018, 0.034 * p.swell, 0.0126);
+    f.mat.opacity = 0.95 * (1 - p.fall);
+    f.trail.scale.set(0.005, 0.2, 0.002);                           // the wet streak it leaves stays on his cheek
+    f.trail.position.set(TEAR_EYE.x - 0.002, TEAR_EYE.y - 0.1, TEAR_EYE.z + 0.0005);
+    f.trailMat.opacity = 0.5 * (1 - p.fall * 0.8);
+    if (t > 2.9) this.clearTear();
+  }
+
+  /**
+   * The way out of the flashback. The memory's last shot dives into a tear, so this starts from the very same picture (the
+   * camera right against the tear on his real face, filling the screen) and runs it backwards: out across his face while the
+   * tear drips off his chin, a moment on him, then a slow swing around him to the usual view. After the close-up the camera
+   * travels on a circle around him, so it never cuts through him. Call startTear() first. Returns how long it lasts, in ms.
+   * `skipped`: the flashback was skipped, so there was no dive to match: start at the close-up on his face.
+   */
+  tearPullback({ skipped = false } = {}) {
+    const P = this.player, cam = this.camera, head = P.avatar.head, V = (x, y, z) => new THREE.Vector3(x, y, z);
+    P.group.updateMatrixWorld(true);
+    const tp = this.tearPose(0), T = head.localToWorld(V(tp.x, tp.y, tp.z));          // the tear, in the world
+    const o = head.localToWorld(V(0, 0, 0)), F = head.localToWorld(V(0, 0, 1)).sub(o).setY(0).normalize(); // the way his face points
+    const H = V(o.x, o.y - 0.01, o.z);
+    const DEND = 1.25, A0 = 0.45, A1 = 2.4, B0 = 3.2, B1 = 6.4;                         // pull out of the tear A0-A1, hold on his face A1-B0, swing round B0-B1 (seconds)
+    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    const endPos = V(P.pos.x + Math.sin(this.yaw) * cp * this.dist, Math.max(0.6, P.pos.y + 1.4 + sp * this.dist), P.pos.z + Math.cos(this.yaw) * cp * this.dist);
+    const endLook = V(P.pos.x, 1.4, P.pos.z);
+    const Q0 = T.clone().addScaledVector(F, DEND);                                      // where the close-up ends and the swing begins
+    const ph0 = Math.atan2(Q0.x - P.pos.x, Q0.z - P.pos.z), r0 = Math.hypot(Q0.x - P.pos.x, Q0.z - P.pos.z);
+    const ph1 = Math.atan2(endPos.x - P.pos.x, endPos.z - P.pos.z), r1 = Math.hypot(endPos.x - P.pos.x, endPos.z - P.pos.z);
+    const dph = Math.atan2(Math.sin(ph1 - ph0), Math.cos(ph1 - ph0));                  // the short way round
+    const tau0 = skipped ? A1 : 0;
+    const pose = (t) => {
+      const a = smooth(A0, A1, t), b = smooth(B0, B1, t);
+      const near = 0.004 + (CAM_NEAR - 0.004) * smooth(1.2, 2.6, t);                    // very close at first, so the tear can fill the picture
+      const fov = 9 + 21 * a + 25 * b;
+      if (b <= 0) return { pos: T.clone().addScaledVector(F, 0.035 * Math.pow(DEND / 0.035, a)), look: T.clone().lerp(H, a), fov, near };
+      const ph = ph0 + dph * b, r = r0 + (r1 - r0) * b;
+      return { pos: V(P.pos.x + Math.sin(ph) * r, Q0.y + (endPos.y - Q0.y) * b, P.pos.z + Math.cos(ph) * r), look: H.clone().lerp(endLook, b), fov, near };
+    };
+    const p0 = pose(tau0), dur = B1 - tau0;
+    this.startCinematic(
+      [{ t: 0, pos: p0.pos.toArray(), look: p0.look.toArray(), fov: p0.fov }, { t: dur, pos: p0.pos.toArray(), look: p0.look.toArray(), fov: p0.fov }],
+      {
+        onTick: (t) => {                                                                 // our own path replaces the straight line between the two keys
+          const p = pose(t + tau0);
+          cam.position.copy(p.pos); cam.fov = p.fov; cam.near = p.near; cam.updateProjectionMatrix(); cam.lookAt(p.look);
+          this.camPos.copy(cam.position);
+        },
+      },
+    );
+    return dur * 1000;
   }
 
   /** Where a point in the world is on the screen, in pixels. */
@@ -753,7 +804,10 @@ export class Town {
     this.cine = { t: 0, keys, dur: keys[keys.length - 1].t, onTick, onDone, done: false };
     this.setMode('cinematic');
   }
-  stopCinematic() { this.cine = null; }
+  stopCinematic() {
+    this.cine = null;
+    if (this.camera.near !== CAM_NEAR) { this.camera.near = CAM_NEAR; this.camera.updateProjectionMatrix(); } // a shot may have moved it in close
+  }
 
   /** Lock or unlock the club's stage performers (they only talk to you once you have the points). */
   setPerformersUnlocked(open, threshold = this.performerThreshold) {

@@ -576,9 +576,10 @@ function pickUpKeepsake() { return runFlashback(); }
  * The whole memory, start to finish:
  *  in:  the HUD slides away, a heartbeat, the scrunchie floats up as the camera pushes in on it, a warm white pulse,
  *       and the flashback opens as a circle growing out of the scrunchie;
- *  out: the camera dives into the tear until it fills the screen, which melts into the real world: right up against his
- *       face, the same tear still running. The scrunchie drops back to the ground, the camera pulls back out to the street
- *       as he lowers his head and the song fades, then the HUD slides in.
+ *  out: the camera dives into the tear until it fills the screen. The real world underneath shows that same picture (the
+ *       tear on his real face), so the memory just fades away and the camera backs out of the tear while it drips off his
+ *       chin, holds on his face, then swings round him to the street as he lowers his head and the song fades.
+ *       The scrunchie drops back to the ground, then the HUD slides in. (The camera move is Town.tearPullback.)
  */
 async function runFlashback({ from = null } = {}) {
   if (flashbackBusy || flashbackActive()) return;
@@ -602,24 +603,18 @@ async function runFlashback({ from = null } = {}) {
   setTimeout(() => flash.remove(), 1100);
   sfx('halo');
   await wait(200);
+  let outroEnd = 0;
   await playFlashback({
     player: avatar, from, origin: spot,
-    onOutro: () => { // the memory is about to melt away: the world underneath is set to match its last shot
+    onOutro: ({ skipped } = {}) => { // the memory is about to melt away: the world underneath is set to show the same picture as its last shot
       town.putBackKeepsake();
       P.avatar.setExpression('sad', 8); P.avatar.setPose('neutral');
-      town.startTear();                                              // the same tear keeps running down his real face
-      const hy = P.avatar.metrics.headY, fx = Math.sin(P.yaw), fz = Math.cos(P.yaw);
-      const close = [P.pos.x + fx * 1.65, hy + 0.01, P.pos.z + fz * 1.65];   // right in front of his face, like the memory's last shot
-      const cp = Math.cos(town.pitch), sp = Math.sin(town.pitch);
-      town.startCinematic([
-        { t: 0, pos: close, look: [P.pos.x, hy - 0.01, P.pos.z], fov: 32 },
-        { t: 1.1, pos: close, look: [P.pos.x, hy - 0.01, P.pos.z], fov: 32 },
-        { t: 4.3, pos: [P.pos.x + Math.sin(town.yaw) * cp * town.dist, Math.max(0.6, P.pos.y + 1.4 + sp * town.dist), P.pos.z + Math.cos(town.yaw) * cp * town.dist], look: [P.pos.x, 1.4, P.pos.z], fov: 55 },
-      ]);
-      setTimeout(() => P.avatar.setPose('down'), 1600);               // as the camera pulls back, he lowers his head
+      town.startTear();                                              // the same tear, on his real face, starting exactly where the memory's ended
+      outroEnd = performance.now() + town.tearPullback({ skipped }); // the camera comes out of the tear, holds on his face, then swings round to the street
+      setTimeout(() => P.avatar.setPose('down'), skipped ? 1400 : 3000);   // once the tear has fallen, he lowers his head as the camera swings away
     },
   });
-  await wait(3300);                                                  // the camera finishes pulling back from his face out to the street
+  await wait(Math.max(0, outroEnd - performance.now()));             // the camera finishes its swing out to the street
   town.clearTear();
   P.avatar.setPose('neutral');
   town.stopCinematic();

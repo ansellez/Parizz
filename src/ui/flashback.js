@@ -351,25 +351,227 @@ function dinnerScene(c, D) {
   };
 }
 
+// ---------------------------------------------------------------- the park behind the long look
+/** A passer-by, built from the same item system as the two of them. */
+function strangerLook({ skin = 'skin_light', hair = 'hair_bob', hairCol = '#3a2a22', top = 'top_tee', topCol = '#6aa0d8', bottom = 'bottom_jeans', botCol = '#3b5b92', height = 'height_regular' } = {}) {
+  const a = defaultAvatar();
+  for (const id of [skin, hair, top, bottom, 'shoes_sneakers', height]) setPick(a, byId[id]);
+  a.colors.hair = hairCol; a.colors.top = topCol; a.colors.bottom = botCol;
+  return a;
+}
+function bench(root, x, z) {
+  box(root, 1.7, 0.09, 0.5, '#8a5a3c', x, 0.5, z); box(root, 1.7, 0.5, 0.07, '#8a5a3c', x, 0.82, z - 0.22);
+  box(root, 0.08, 0.5, 0.45, '#3a3a40', x - 0.75, 0.25, z); box(root, 0.08, 0.5, 0.45, '#3a3a40', x + 0.75, 0.25, z);
+}
+function dog(root, fur = '#a8743c') {
+  const g = new THREE.Group(), legs = [];
+  box(g, 0.26, 0.26, 0.56, fur, 0, 0.36, 0); box(g, 0.22, 0.22, 0.22, fur, 0, 0.5, 0.34); box(g, 0.14, 0.1, 0.12, '#3a2a22', 0, 0.46, 0.48);
+  box(g, 0.05, 0.14, 0.08, '#6b4a2b', -0.1, 0.62, 0.3); box(g, 0.05, 0.14, 0.08, '#6b4a2b', 0.1, 0.62, 0.3);
+  const tail = box(g, 0.05, 0.05, 0.22, fur, 0, 0.5, -0.36);
+  for (const [x, z] of [[-0.09, 0.2], [0.09, 0.2], [-0.09, -0.2], [0.09, -0.2]]) { const l = new THREE.Group(); l.position.set(x, 0.26, z); box(l, 0.07, 0.26, 0.07, fur, 0, -0.13, 0); g.add(l); legs.push(l); }
+  root.add(g);
+  return { g, step(t) { legs.forEach((l, i) => { l.rotation.x = Math.sin(t * 9 + (i % 2) * Math.PI + (i > 1 ? 1.2 : 0)) * 0.5; }); tail.rotation.y = Math.sin(t * 12) * 0.5; } };
+}
+
+/**
+ * Everything behind the two of them, so neither shot ever looks out over an empty field: a low sun, hot-air balloons, clouds and
+ * birds; hazy hills and a city skyline; a crowd of trees; a pond with ducks, a fountain and a gazebo; bunting along a cross
+ * path; a balloon seller, picnickers, friends on a bench, a dog walker, a jogger and a kite. Returns { update(t, dt) }.
+ */
+function parkBackdrop(root) {
+  const live = [];                                                         // everything that moves: (t, dt) => void
+  const ring = (a, R) => [Math.cos(a) * R, -Math.sin(a) * R];             // a point on a ring round the back half of the park (z < 0)
+  const arc = (i, n, pad = 0.05) => pad + (i / (n - 1)) * (Math.PI - 2 * pad);
+  const PINKS = ['#f7a8c4', '#f4b6cf', '#efa0bd'], GREENS = ['#7fa86a', '#6f9a5a', '#8ab474'], GOLDS = ['#e0a84c', '#d8a03c'];
+
+  // --- the sky: a low sun, clouds drifting, hot-air balloons, a few birds
+  const sunPos = [112, 15, -30];
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(8, 24, 16), new THREE.MeshBasicMaterial({ color: '#fff3cf', fog: false }));
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(17, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffd9a0', transparent: true, opacity: 0.22, depthWrite: false, fog: false }));
+  sun.position.set(...sunPos); halo.position.set(...sunPos); root.add(sun, halo);
+  const cloudGeo = new THREE.BoxGeometry(1, 1, 1), cloudMat = new THREE.MeshBasicMaterial({ color: '#fff3ea', fog: false }); // unlit, so they stay soft and pale
+  for (let i = 0; i < 18; i++) {
+    const [x, z] = ring(arc(i, 18, 0.06), rnd(92, 118)), g = new THREE.Group(), v = rnd(0.25, 0.6);
+    g.position.set(x, rnd(22, 36), z);
+    for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(cloudGeo, cloudMat); m.scale.set(rnd(8, 18), rnd(1.6, 3), rnd(4, 8)); m.position.set(rnd(-7, 7), rnd(-0.8, 0.8), rnd(-2, 2)); g.add(m); }
+    root.add(g);
+    live.push((t, dt) => { g.position.x += v * dt; });
+  }
+  const hotAir = (x, y, z, s, col) => {
+    const g = new THREE.Group(), seed = rnd(0, 6);
+    g.position.set(x, y, z); g.scale.setScalar(s);
+    const body = new THREE.Mesh(new THREE.SphereGeometry(5, 18, 14), new THREE.MeshLambertMaterial({ color: col })); body.scale.y = 1.15; body.position.y = 7; g.add(body);
+    for (let k = 0; k < 4; k++) { const st = new THREE.Mesh(new THREE.SphereGeometry(5.05, 18, 14, k * Math.PI / 2, Math.PI / 4), new THREE.MeshLambertMaterial({ color: '#fff0c8' })); st.scale.y = 1.15; st.position.y = 7; g.add(st); }
+    box(g, 1.4, 1, 1.4, '#8a5a3c', 0, 0.6, 0);
+    for (const [dx, dz] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) box(g, 0.05, 3.4, 0.05, '#5a4636', dx, 2.6, dz);
+    root.add(g);
+    live.push((t) => { g.position.y = y + Math.sin(t * 0.35 + seed) * 0.9; g.rotation.y = t * 0.05 + seed; });
+  };
+  hotAir(78, 12, -70, 1.2, '#ee8fa2'); hotAir(-62, 10, -80, 1.2, '#8ec4e8'); hotAir(30, 16, -96, 0.9, '#f7d27a');
+  for (let i = 0; i < 9; i++) {
+    const b = new THREE.Group(), dir = i % 3 === 0 ? -1 : 1, y0 = rnd(8, 13), z0 = rnd(-45, -22), ph = rnd(0, 6), sp = rnd(2.2, 3.2), x0 = rnd(-60, 60);
+    const wl = new THREE.Group(), wr = new THREE.Group();
+    box(b, 0.34, 0.12, 0.16, '#4a3a3a');
+    wl.position.x = -0.15; wr.position.x = 0.15; box(wl, 0.5, 0.03, 0.18, '#4a3a3a', -0.25, 0, 0); box(wr, 0.5, 0.03, 0.18, '#4a3a3a', 0.25, 0, 0);
+    b.add(wl, wr); b.rotation.y = dir * Math.PI / 2; root.add(b);
+    live.push((t) => {
+      b.position.set(((x0 + dir * sp * t + 70) % 140 + 140) % 140 - 70, y0 + Math.sin(t * 0.8 + ph) * 0.6, z0);
+      const f = Math.sin(t * 9 + ph) * 0.7; wl.rotation.z = f; wr.rotation.z = -f;
+    });
+  }
+
+  // --- the far distance: stepped hills, then a hazy city skyline all along the back half of the horizon
+  for (let i = 0; i < 16; i++) {
+    const [x, z] = ring(arc(i, 16), rnd(76, 92)), r = rnd(14, 26), col = ['#c9a98a', '#d4b697', '#bf9f87'][i % 3];
+    cyl(root, r, rnd(8, 14), col, x, 0, z); cyl(root, r * 0.55, rnd(6, 11), col, x + rnd(-3, 3), 3, z + rnd(-3, 3));
+  }
+  for (let i = 0; i < 46; i++) {
+    const a = arc(i, 46, 0.04), [x, z] = ring(a, rnd(98, 108)), h = rnd(10, 38);
+    box(root, rnd(6, 13), h, rnd(6, 11), ['#b7868f', '#c4939a', '#a97b86'][i % 3], x, h / 2 - 2, z).rotation.y = Math.atan2(-Math.cos(a), Math.sin(a));
+  }
+
+  // --- ground: lawn patches, the curbs along the long path, a cross path with lamps and bunting
+  for (let i = 0; i < 16; i++) box(root, rnd(6, 14), 0.02, rnd(5, 12), i % 2 ? '#a8c88f' : '#8fb77a', rnd(-40, 40), -0.005, rnd(-45, -8));
+  for (const x of [-1.75, 1.75]) box(root, 0.2, 0.1, 100, '#c8bca0', x, 0.05, 0);
+  box(root, 140, 0.05, 3.2, '#d9cbb0', 0, 0.025, -11.5);
+  const lampXs = [-36, -24, -12, 0, 12, 24, 36], FLAGS = ['#f2a1b8', '#f7d27a', '#9ccf9a', '#8ec4e8', '#f4f0e6'];
+  for (const x of lampXs) lamp(root, x, -9.6);
+  for (let k = 0; k < lampXs.length - 1; k++) {
+    const x0 = lampXs[k], pts = [];
+    for (let i = 0; i <= 16; i++) { const s = i / 16; pts.push(new THREE.Vector3(x0 + s * 12, 3.4 - 0.7 * Math.sin(Math.PI * s), -9.6)); }
+    root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#8a7a6a' })));
+    for (let i = 1; i < 16; i++) box(root, 0.3, 0.34, 0.02, FLAGS[(i + k) % FLAGS.length], pts[i].x, pts[i].y - 0.2, -9.6);
+  }
+
+  // --- landmarks: pond with ducks and lily pads, fountain, gazebo
+  const P = [18, -19];
+  cyl(root, 5.7, 0.16, '#b9a98a', P[0], 0.06, P[1]); cyl(root, 5.3, 0.12, '#8fc7da', P[0], 0.01, P[1]);
+  for (let i = 0; i < 9; i++) { const a = rnd(0, 6.28), r = rnd(0.5, 4.2); cyl(root, rnd(0.25, 0.4), 0.02, '#5f9a54', P[0] + Math.cos(a) * r, 0.075, P[1] + Math.sin(a) * r); if (i % 3 === 0) box(root, 0.12, 0.08, 0.12, '#ffc2d6', P[0] + Math.cos(a) * r, 0.12, P[1] + Math.sin(a) * r); }
+  for (let i = 0; i < 3; i++) {
+    const d = new THREE.Group(), w = 0.22 + i * 0.05, ph = i * 2.1, rx = 3.4 - i * 0.4, rz = 2.8 - i * 0.3;
+    box(d, 0.22, 0.16, 0.34, '#f6f1e6', 0, 0.16, 0); box(d, 0.14, 0.14, 0.14, '#2e7d4f', 0, 0.3, 0.16); box(d, 0.08, 0.04, 0.1, '#f2a03c', 0, 0.28, 0.26); root.add(d);
+    live.push((t) => { const a = t * w + ph, nx = P[0] + Math.cos(a) * rx, nz = P[1] + Math.sin(a) * rz; d.rotation.y = Math.atan2(nx - d.position.x, nz - d.position.z) || d.rotation.y; d.position.set(nx, 0.07, nz); });
+  }
+  const F = [-16, -18];
+  cyl(root, 2.4, 0.5, '#cfc7bd', F[0], 0.25, F[1]); cyl(root, 2.1, 0.06, '#9ed3e6', F[0], 0.5, F[1]);
+  cyl(root, 0.28, 1.9, '#cfc7bd', F[0], 0.95, F[1]); cyl(root, 1.0, 0.16, '#cfc7bd', F[0], 1.85, F[1]); cyl(root, 0.85, 0.05, '#9ed3e6', F[0], 1.95, F[1]);
+  const N = 90, sp = new Float32Array(N * 3), sd = Array.from({ length: N }, () => [rnd(0, 1), rnd(0, Math.PI * 2)]);
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  const spray = new THREE.Points(sg, new THREE.PointsMaterial({ color: '#e6f6ff', size: 0.1 })); spray.frustumCulled = false; root.add(spray);
+  live.push((t) => {
+    for (let i = 0; i < N; i++) {
+      const s = (sd[i][0] + t * 0.5) % 1, r = 1.5 * s;
+      sp[i * 3] = F[0] + Math.cos(sd[i][1]) * r; sp[i * 3 + 1] = 2.0 + 5.6 * s * (1 - s) - 1.5 * s; sp[i * 3 + 2] = F[1] + Math.sin(sd[i][1]) * r;
+    }
+    sg.attributes.position.needsUpdate = true;
+  });
+  const G = [29, -17];
+  cyl(root, 2.7, 0.2, '#d9cbb0', G[0], 0.1, G[1]);
+  for (const [dx, dz] of [[-1.9, -1.9], [1.9, -1.9], [-1.9, 1.9], [1.9, 1.9]]) box(root, 0.22, 2.8, 0.22, '#f3ead8', G[0] + dx, 1.6, G[1] + dz);
+  box(root, 5.2, 0.25, 5.2, '#c97b84', G[0], 3.1, G[1]); box(root, 3.8, 0.25, 3.8, '#c97b84', G[0], 3.35, G[1]); box(root, 2.2, 0.3, 2.2, '#b96a74', G[0], 3.6, G[1]); box(root, 0.3, 0.5, 0.3, '#f3ead8', G[0], 4.0, G[1]);
+
+  // --- trees: a crowd of them, thick enough that there is always something behind the pair
+  const C = [23, -5], B = [7, -8.4];                                        // the balloon cart (off to her right) and a bench of friends (over his shoulder)
+  const clear = [[-7, -6, 5.5], [P[0], P[1], 8.5], [F[0], F[1], 5], [G[0], G[1], 4.5], [C[0], C[1], 3.5], [-13, -6.5, 4], [B[0], B[1], 3.5], [-24, -7, 3.5], [-8, -4.3, 2.2]];
+  const crowd = (x0, x1, z0, z1, dx, dz, grow) => {
+    for (let gx = x0; gx <= x1; gx += dx) for (let gz = z0; gz <= z1; gz += dz) {
+      const x = gx + rnd(-0.3, 0.3) * dx, z = gz + rnd(-0.3, 0.3) * dz;
+      if (Math.abs(x) < 3.2 || Math.abs(z + 11.5) < 2.8 || clear.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r)) continue;
+      const k = Math.random(), col = k < 0.4 ? PINKS[(Math.random() * 3) | 0] : k < 0.75 ? GREENS[(Math.random() * 3) | 0] : k < 0.92 ? GOLDS[(Math.random() * 2) | 0] : '#e57f94';
+      tree(root, x, z, col, rnd(0.9, 1.5) * (1 + (-z - 10) * grow));
+    }
+  };
+  crowd(-44, 44, -42, -14, 5.2, 5.6, 0.012);
+  crowd(-70, 70, -64, -46, 8, 8, 0.02);
+  crowd(-44, 44, -9.5, -8.5, 6, 6, 0);                                     // a thin row nearer the path
+
+  // --- people and props near the pair
+  const strangers = [];
+  const person = (look, x, z, yaw, { sit = null } = {}) => { const p = new Actor(root, strangerLook(look), x, z, yaw); if (sit != null) { p.sitH = sit; p.a.idleBounce = false; } strangers.push(p); return p; };
+  bench(root, -8, -4.3); bench(root, B[0], B[1]);
+  const reader = person({ hair: 'hair_long', hairCol: '#2b1d17', top: 'top_hoodie', topCol: '#7ac2a0', bottom: 'bottom_jeans' }, -8, -4.35, 0, { sit: 0.53 });
+  const friendA = person({ hair: 'hair_twoblock', hairCol: '#1f1a17', top: 'top_polo', topCol: '#e07a5f', skin: 'skin_tan' }, B[0] - 0.4, B[1] - 0.05, 0, { sit: 0.53 });
+  const friendB = person({ hair: 'hair_buns', hairCol: '#5a3a28', top: 'top_crop', topCol: '#f2cc8f', skin: 'skin_brown' }, B[0] + 0.4, B[1] - 0.05, 0, { sit: 0.53 });
+  // a picnic on a blanket
+  box(root, 2.8, 0.03, 2.2, '#e8a0a8', -13, 0.02, -6.5); box(root, 2.8, 0.035, 0.5, '#f4e6d4', -13, 0.022, -6.5); box(root, 0.5, 0.3, 0.4, '#b0804a', -13, 0.18, -6.2);
+  const picA = person({ hair: 'hair_curly', hairCol: '#2b1d17', top: 'top_tee', topCol: '#4a6fa5', skin: 'skin_umber' }, -14, -6.5, Math.PI / 2, { sit: 0.05 });
+  const picB = person({ hair: 'hair_ponytail', hairCol: '#c9772b', top: 'top_hoodie', topCol: '#b08fd8', bottom: 'bottom_shorts', skin: 'skin_fair' }, -12, -6.5, -Math.PI / 2, { sit: 0.05 });
+  // a balloon seller
+  box(root, 1.5, 0.8, 0.8, '#f5e6c8', C[0], 0.8, C[1]); box(root, 1.7, 0.08, 1.0, '#e7798f', C[0], 1.25, C[1]);
+  for (const dx of [-0.65, 0.65]) { const w = cyl(root, 0.3, 0.08, '#3a3a40', C[0] + dx, 0.3, C[1] + 0.4); w.rotation.z = Math.PI / 2; }
+  person({ hair: 'hair_sidepart', hairCol: '#3a2a22', top: 'top_buttonup', topCol: '#f5f5f5', bottom: 'bottom_pleated', botCol: '#2d3436' }, C[0] + 0.2, C[1] - 0.9, 0);
+  const BAL = ['#ee6a80', '#f7d27a', '#6ab8e8', '#9ccf9a', '#c9a3f2', '#ff9f6a'], balGeo = new THREE.SphereGeometry(0.3, 12, 10), balloons = [];
+  for (let k = 0; k < 14; k++) {
+    const bx = C[0] + rnd(-1.3, 1.3), bz = C[1] + rnd(-0.7, 0.7), by = rnd(2.6, 4.6), g = new THREE.Group();
+    const m = new THREE.Mesh(balGeo, new THREE.MeshLambertMaterial({ color: BAL[k % BAL.length] })); m.scale.y = 1.2; m.position.y = by;
+    g.add(m); box(g, 0.012, by - 1.3, 0.012, '#eeeeee', 0, 1.3 + (by - 1.3) / 2, 0);
+    g.position.set(bx, 0, bz); root.add(g); balloons.push([g, rnd(0, 6)]);
+  }
+  live.push((t) => { for (const [g, ph] of balloons) { g.position.y = Math.sin(t * 1.1 + ph) * 0.1; g.rotation.z = Math.sin(t * 0.8 + ph) * 0.03; } });
+  // a kite, flown by two kids on the far lawn
+  const kidA = person({ hair: 'hair_bob', hairCol: '#1f1a17', top: 'top_tee', topCol: '#ffd166', height: 'height_short', skin: 'skin_sand' }, -22, -7, -2.58);
+  const kidB = person({ hair: 'hair_curly', hairCol: '#2b1d17', top: 'top_hoodie', topCol: '#ef476f', height: 'height_short', skin: 'skin_caramel' }, -23.3, -7.4, -2.58);
+  const kite = new THREE.Group(), K = new THREE.Vector3(-30, 12.5, -20);
+  box(kite, 1.5, 1.9, 0.04, '#f2a1b8', 0, 0, 0).rotation.z = 0.5; box(kite, 0.7, 0.9, 0.05, '#ffe27a', 0, 0.1, 0.01).rotation.z = 0.5;
+  for (let i = 0; i < 6; i++) box(kite, 0.2, 0.1, 0.03, FLAGS[i % FLAGS.length], Math.sin(i * 1.3) * 0.25, -1.2 - i * 0.35, 0);
+  root.add(kite);
+  const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-22.2, 1.7, -7.5), K.clone()]);
+  root.add(new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.7 })));
+  live.push((t) => {
+    kite.position.set(K.x + Math.sin(t * 0.7) * 1.2, K.y + Math.sin(t * 0.9) * 0.6, K.z); kite.rotation.z = Math.sin(t * 0.7) * 0.15; kite.lookAt(kite.position.x, kite.position.y, kite.position.z + 5);
+    lineGeo.attributes.position.setXYZ(1, kite.position.x, kite.position.y - 0.8, kite.position.z); lineGeo.attributes.position.needsUpdate = true;
+  });
+  // walkers on the cross path: a dog walker, a jogger, and a few tiny strollers far off
+  const walker = person({ hair: 'hair_sidepart', hairCol: '#5a3a28', top: 'top_blazer', topCol: '#3b5b92', bottom: 'bottom_jeans' }, -24, -10.4, Math.PI / 2);
+  const pup = dog(root);
+  const jogger = person({ hair: 'hair_ponytail', hairCol: '#2b1d17', top: 'top_tee', topCol: '#ff5d8f', bottom: 'bottom_shorts', skin: 'skin_honey' }, 32, -12.5, -Math.PI / 2);
+  const far = [[-18, 1.0], [6, -0.9], [26, -1.1], [-34, 0.9]].map(([x, v], i) => [person({ hair: ['hair_bob', 'hair_buzz', 'hair_long', 'hair_curly'][i], hairCol: '#3a2a22', top: 'top_tee', topCol: FLAGS[i], skin: ['skin_light', 'skin_tan', 'skin_brown', 'skin_honey'][i] }, x, -27, v > 0 ? Math.PI / 2 : -Math.PI / 2), v]);
+
+  // --- meadow flowers scattered beside the long path
+  for (let i = 0; i < 80; i++) {
+    const x = rnd(-9, 9), z = rnd(-8, 0.5);
+    if (Math.abs(x) < 2.3) continue;
+    cyl(root, 0.012, 0.22, '#5f8f4a', x, 0.11, z); box(root, 0.09, 0.07, 0.09, ['#fff3f0', '#f7b6cd', '#ffe27a', '#f29ab5', '#c9b6f2'][i % 5], x, 0.24, z);
+  }
+
+  return {
+    update(t, dt) {
+      for (const f of live) f(t, dt);
+      for (const p of strangers) p.tick(dt);
+      // the two on the bench chat, the picnickers laugh, the reader nods along
+      friendA.talk(t, Math.sin(t * 0.8) > 0); friendB.talk(t + 1, Math.sin(t * 0.8) < 0.3);
+      friendA.head.rotation.y = 0.35 + Math.sin(t * 0.7) * 0.1; friendB.head.rotation.y = -0.35 + Math.sin(t * 0.9) * 0.1;
+      picA.talk(t, Math.sin(t * 0.6) > -0.2); picB.talk(t + 2, Math.sin(t * 0.6) < 0.4);
+      reader.head.rotation.x = 0.25 + Math.sin(t * 0.5) * 0.05;
+      for (const k of [kidA, kidB]) { k.a.armR.rotation.x = -2.5; k.head.rotation.x = -0.6; }
+      // the dog walker, her jogger friend, the strollers
+      walker.pos.x = -24 + 1.2 * t; walker.tick(dt, true, 0.3);
+      pup.g.position.set(walker.pos.x + 1.5, 0, -10.4 + Math.sin(t * 0.6) * 0.3); pup.g.rotation.y = Math.PI / 2; pup.step(t);
+      jogger.pos.x = 32 - 3.0 * t; jogger.tick(dt, true, 0.7);
+      for (const [p, v] of far) { p.pos.x += v * dt; p.tick(dt, true, 0.25); }
+    },
+  };
+}
+
 /** 5. The long look: golden hour under a blossom tree, her talking and him just looking into her eyes. */
 function eyesScene(c, D) {
   const { root, scene, camera } = c;
-  scene.background = new THREE.Color('#f7c9a0'); scene.fog = new THREE.Fog('#f7d4b4', 14, 70);
+  scene.background = new THREE.Color('#f7c9a0'); scene.fog = new THREE.Fog('#f7d4b4', 16, 130);
   lights(root, { sky: 0xffe2c4, ground: 0xb08a6a, hemi: 1.15, sun: 0xffc48a, sunI: 1.9, sunPos: [-9, 5, 10] });
-  box(root, 300, 0.2, 200, '#9bbf86', 0, -0.12, 0);
+  box(root, 400, 0.2, 300, '#9bbf86', 0, -0.12, -60);
   box(root, 3.2, 0.05, 100, '#d6c7a8', 0, 0.02, 0);
-  // the blossom tree and a few friends
+  // the blossom tree, and the whole park behind it
   cyl(root, 0.45, 4, '#6b4a2b', -7, 2, -6);
   for (const [dx, dy, dz, s] of [[0, 5.2, 0, 4.6], [-2.2, 4.4, 0.8, 3], [2.0, 4.6, -0.6, 3.2], [0.4, 6.4, 0.4, 3]]) box(root, s, s * 0.62, s, dz > 0 ? '#f7a8c4' : '#f4b6cf', -7 + dx, dy, -6 + dz);
-  for (let i = 0; i < 9; i++) tree(root, (i % 2 ? 1 : -1) * rnd(5, 30), rnd(-30, -10), '#e8a0b8', rnd(0.9, 1.4));
-  for (let i = 0; i < 8; i++) tree(root, (i % 2 ? 1 : -1) * rnd(6, 25), rnd(-30, -12), '#7fa86a', rnd(0.9, 1.3));
-  const petals = makePetals(root);
+  const park = parkBackdrop(root);
+  const petals = makePetals(root, { n: 380, size: [14, 8, 14] });
 
   const me = new Actor(root, outfit(D.me), -0.7, 0, Math.PI / 2);
   const her = new Actor(root, outfit(D.her), 0.7, 0, -Math.PI / 2);
   return {
     dur: 10000,
     update(t, dt) {
+      park.update(t, dt);
       me.tick(dt); her.tick(dt);
       her.talk(t, Math.sin(t * 0.5 + 0.4) > -0.55);
       // she gestures as she tells her story
@@ -467,8 +669,9 @@ function tearScene(c, D) {
   const tw = new THREE.Vector3(), base = new THREE.Vector3(), end = new THREE.Vector3(), look = new THREE.Vector3();
   const blue = new THREE.Color('#bfe2ff'), glow = new THREE.Color('#e4f3ff');
   const ZOOM_AT = 5.2, ZOOM_LEN = 2.5;
+  camera.near = 0.004;                                              // the camera ends a few centimetres from the tear: any further out and it would be cut away, leaving a hole
   return {
-    dur: 7700,                                                      // it ends on a picture filled entirely by the tear; the real world melts in from there
+    dur: 7700,                                                      // it ends on a picture filled entirely by the tear; the real world picks up from that exact picture (Town.tearPullback)
     update(t, dt) {
       me.tick(dt);
       me.a.armL.rotation.x = me.a.armR.rotation.x = 0.06;
@@ -615,7 +818,7 @@ export function playFlashback({ player, onDone, onOutro = null, from = null, ori
     setTimeout(() => { if (closing) return; ring.style.opacity = 0; root.style.transition = 'none'; root.style.clipPath = 'none'; }, openMs + 100);
   };
   let closing = false;
-  const closeIris = (p, ms) => {
+  const closeIris = (p, ms, skipped = false) => {
     closing = true;
     const R = reach(p);
     iris(p, R, 0);
@@ -623,7 +826,7 @@ export function playFlashback({ player, onDone, onOutro = null, from = null, ori
     ring.style.opacity = 1;
     iris(p, 0, ms);
     setTimeout(() => { ring.style.opacity = 0; }, Math.max(0, ms - 120));
-    onOutro?.();
+    onOutro?.({ skipped });
   };
   iris(origin || center(), 0, 0);
   ring.style.opacity = 0;
@@ -643,7 +846,7 @@ export function playFlashback({ player, onDone, onOutro = null, from = null, ori
     window.removeEventListener('keydown', onKey, true);
     window.removeEventListener('resize', resize);
     wake?.();
-    if (!wasClosing) closeIris(center(), 750);                      // skipped: a quick iris close on the middle
+    if (!wasClosing) closeIris(center(), 750, true);                // skipped: a quick iris close on the middle
     stopMusic(skipped ? 1.2 : 4);                                   // otherwise the song's own ending carries on over the street
     await sleep(wasClosing ? 120 : 800);
     renderer.dispose();
@@ -680,10 +883,10 @@ export function playFlashback({ player, onDone, onOutro = null, from = null, ori
         await wait(cur.dur);
         if (ended) break;
         closing = true;
-        onOutro?.();
-        root.style.transition = 'opacity .9s ease';
+        onOutro?.({ skipped: false });                              // underneath, the real world is already showing the same picture: the tear, filling the screen
+        root.style.transition = 'opacity .8s ease';
         root.style.opacity = '0';
-        await wait(950);
+        await wait(850);
       } else {
         await wait(cur.dur - 800);
         fade.classList.add('on');
