@@ -2,7 +2,7 @@
 // so does the weather, and so does remembering what they told you. Returns Interest/Trust changes for the planner.
 import { rateTone, outcomeFor } from './scoring.js';
 import { personTaste } from './people.js';
-import { ACTIVITIES, fitOf, dateBeats, DATE_REPLY } from './convos/dates.js';
+import { ACTIVITIES, fitOf, dateBeats, DATE_REPLY, DATE_REMEMBERED } from './convos/dates.js';
 import { topicBeat, voiceReply } from './convos/topics.js';
 import { weatherMod, weatherBeat, WEATHER_WHY } from './weather.js';
 import { SKILLS, skillShort } from './skills.js';
@@ -58,7 +58,8 @@ export function createDate({ person, activityId, playerName, interest, weather =
       dI += di; dT += dt; meter = Math.max(0, Math.min(100, meter + di));
       if (outcome === 'W') w++;
       if (outcome === 'ICK') ick++;
-      const reply = c.voiceReply ? voiceReply(voice, c.tone, outcome) : pick(DATE_REPLY[c.tone]?.[outcome] ?? DATE_REPLY.flat[outcome], rng);
+      const reply = c.remember && outcome === 'W' ? pick(DATE_REMEMBERED, rng)
+        : c.voiceReply ? voiceReply(voice, c.tone, outcome) : pick(DATE_REPLY[c.tone]?.[outcome] ?? DATE_REPLY.flat[outcome], rng);
 
       // coaching: why it worked
       const name = skillShort(c.tone, plainOnly);

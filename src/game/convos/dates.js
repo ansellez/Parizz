@@ -59,7 +59,7 @@ export function dateBeats({ activity, rng }) {
 /** Reactions by tone and outcome (W = lands well, OK = fine, ICK = falls flat). */
 export const DATE_REPLY = {
   warm: { W: ["That's really sweet. Thank you.", "Okay... you're making this hard to resist."], OK: ['Aw. Thanks.', "That's kind."], ICK: ['Hm. That felt like a bit much, honestly.', "Okay... let's slow down."] },
-  curious: { W: ['Ha, you remembered! Okay, so...', "You actually remembered that. I'm impressed."], OK: ['Oh. Well. It is a long story.', 'Sure. Maybe another time.'], ICK: ["I'd rather not get into that.", 'Hm. Can we talk about something else?'] },
+  curious: { W: ['Ooh, good question. I like that you asked.', "Nobody ever asks me that. I'm into it."], OK: ['Oh. Well. It is a long story.', 'Sure. Maybe another time.'], ICK: ["I'd rather not get into that.", 'Hm. Can we talk about something else?'] },
   banter: { W: ["Ha! You're ridiculous. I love it.", 'Okay, that actually made me laugh out loud.'], OK: ['Heh. Okay.', 'Fair enough.'], ICK: ['Hm. Not really the moment for jokes.', 'Okay, that fell a bit flat.'] },
   neg: { W: ["Excuse me? ...Okay, fair. I deserved that.", 'Ha! Rude. Also accurate.'], OK: ['Wow. Okay.', 'Funny. Slightly.'], ICK: ["That wasn't very nice.", 'Ouch. That one stung a bit.'] },
   bold: { W: ['Okay. I like someone who knows what they want.', 'Confident. I like it.'], OK: ["Bold. Let's see.", 'Hm. Maybe.'], ICK: ['That was a bit much.', 'Slow down a little.'] },
@@ -67,6 +67,9 @@ export const DATE_REPLY = {
   tryhard: { W: ['Okay, that was so cheesy it worked.'], OK: ['Ha. That was a line.'], ICK: ['Please never say that again.', 'Oh no.'] },
   rude: { W: ['...'], OK: ['...'], ICK: ["Wow. I'm not going to pretend that was okay."] },
 };
+
+/** When you bring up something they told you before and it lands. */
+export const DATE_REMEMBERED = ["Ha, you remembered! That's really sweet.", "You actually remembered that. I'm impressed."];
 
 /** Asking to be official: one beat. Only offered when both meters are high enough. */
 export function askBeat() {

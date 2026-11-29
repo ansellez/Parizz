@@ -157,7 +157,7 @@ export function topicBeat(interestId, rng = Math.random, person = null) {
 export const VOICE_REPLY = {
   dry: {
     warm: { W: '...That is annoyingly sweet. Fine. I like you.', OK: 'Hm. Thanks, I guess.', ICK: 'Okay, that was a bit much for a Tuesday.' },
-    curious: { W: 'Finally, a question worth answering. So...', OK: "It's a long story. Short version: it's good.", ICK: "I'd rather not turn this into an interview." },
+    curious: { W: "Finally, a question worth answering. I'm almost impressed.", OK: "It's a long story. Short version: it's good.", ICK: "I'd rather not turn this into an interview." },
     banter: { W: "Ha. Okay, that was actually funny. Don't let it go to your head.", OK: 'Mm. Cute.', ICK: 'Hm. Try again.' },
     neg: { W: 'Rude. Correct, but rude. I respect it.', OK: 'Wow. Bold of you.', ICK: 'That was uncalled for, honestly.' },
     bold: { W: 'Direct. I can work with direct.', OK: 'Hm. Maybe.', ICK: 'Slow down.' },
@@ -167,7 +167,7 @@ export const VOICE_REPLY = {
   },
   bubbly: {
     warm: { W: "Aww, that's so sweet! You're adorable!", OK: 'Aw, thanks!', ICK: 'Oh... okay. That got a bit heavy!' },
-    curious: { W: 'Okay, YES, let me tell you everything!', OK: 'Oh, um, it is a long story!', ICK: 'Haha, wow, so many questions!' },
+    curious: { W: 'Ooh, nobody ever asks me that! I love that you did!', OK: 'Oh, um, it is a long story!', ICK: 'Haha, wow, so many questions!' },
     banter: { W: "HA! You're hilarious!", OK: 'Haha, okay!', ICK: "Hm, I didn't quite get that one." },
     neg: { W: 'Oh my gosh, rude! ...I love it.', OK: 'Haha, okay, ouch!', ICK: "Aw, that wasn't very nice." },
     bold: { W: 'Ooh, confident! I like it!', OK: 'Haha, maybe!', ICK: 'Whoa, slow down!' },
@@ -177,7 +177,7 @@ export const VOICE_REPLY = {
   },
   shy: {
     warm: { W: "Oh. That's... really nice of you to say.", OK: 'Th-thanks.', ICK: "Um. I'm not sure what to say." },
-    curious: { W: "I don't usually get asked that. Okay, so...", OK: "Oh. Um. It's hard to explain.", ICK: "That's... kind of a lot of questions." },
+    curious: { W: "I don't usually get asked that. It's... nice that you did.", OK: "Oh. Um. It's hard to explain.", ICK: "That's... kind of a lot of questions." },
     banter: { W: "Heh. That's actually funny.", OK: 'Um. Ha.', ICK: "I don't really get it." },
     neg: { W: "...Okay, I'll allow it. Just this once.", OK: 'Um. Ouch.', ICK: 'That was kind of mean.' },
     bold: { W: "Oh. Um. Okay. You're very direct. I kind of like it.", OK: 'I... need a moment.', ICK: "That's too fast for me." },
@@ -197,7 +197,7 @@ export const VOICE_REPLY = {
   },
   blunt: {
     warm: { W: "Honestly? That's really nice. Thanks.", OK: 'Okay. Thanks.', ICK: 'That felt fake.' },
-    curious: { W: "Good question. Here's the honest answer.", OK: "It's complicated.", ICK: 'Why do you care?' },
+    curious: { W: "Good question. Most people don't bother asking.", OK: "It's complicated.", ICK: 'Why do you care?' },
     banter: { W: 'Ha! Okay, you got me.', OK: 'Eh. Fair.', ICK: "That wasn't funny." },
     neg: { W: 'Ha! Okay, fair. Brutal but fair.', OK: 'Hm.', ICK: 'That was just rude.' },
     bold: { W: 'I like that you just said it.', OK: 'Hm. Maybe.', ICK: "Don't push." },
