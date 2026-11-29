@@ -37,9 +37,11 @@ const EXTRA_LINES = [
 ];
 
 // Sky, fog and light from morning (0) to dusk (1).
-// A lost scrunchie in the far-west corner of the far riverbank. It only shows at dusk (the last stretch of the day).
-const KEEPSAKE_POS = new THREE.Vector3(-90.7, 0, 135.3);
+// A lost scrunchie in the far-west corner of the far riverbank, tucked behind a bench and a tree (built in paris.js). It only
+// shows at dusk (the last stretch of the day). It does not glow until you pick it up.
+const KEEPSAKE_POS = new THREE.Vector3(-90.3, 0, 135);
 const KEEPSAKE_R = 1.7;
+const SCRUNCHIE_R = 0.17, SCRUNCHIE_TUBE = 0.065;                          // the scrunchie itself: a small ring (outer radius about 0.23)
 const KEEPSAKE_DUSK = 0.8;
 const CAM_NEAR = 0.1;
 const TEAR_EYE = { x: -0.12, y: -0.075, z: 0.306 };                       // the same spot on his face as in the flashback's last scene (ui/flashback.js)
@@ -186,10 +188,13 @@ export class Town {
   // ------------------------------------------------------------------ the keepsake (a hidden easter egg)
   buildKeepsake() {
     const g = new THREE.Group();
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.07, 8, 18), new THREE.MeshLambertMaterial({ color: '#e98fb4' }));
-    ring.rotation.x = Math.PI / 2; ring.position.y = 0.08;
-    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff1c4', transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
-    glint.position.y = 0.5;
+    // a pink scrunchie lying on the pavement (the far bank's pavement is 0.16 high, so it rests on top of that, not inside it).
+    // A little self-colour keeps it readable at dusk; there is no halo or sparkle until it is picked up.
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(SCRUNCHIE_R, SCRUNCHIE_TUBE, 8, 18), new THREE.MeshLambertMaterial({ color: '#ff80b3', emissive: '#ff5c9d', emissiveIntensity: 0.35 }));
+    ring.rotation.x = Math.PI / 2; ring.position.y = 0.16 + SCRUNCHIE_TUBE;
+    // the glow is a unit sphere that the pickup scales to wrap around the scrunchie (see updateKeepsake)
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: '#fff1c4', transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+    glint.position.y = ring.position.y; glint.visible = false;
     g.add(ring, glint);
     g.position.copy(KEEPSAKE_POS);
     g.visible = false;
@@ -209,15 +214,17 @@ export class Town {
     if (k.lift != null) { // floating up toward the camera
       const u = Math.min(1, (now - k.lift) / 1500);
       k.group.visible = this.zone === 'street';
+      k.glint.visible = true;                                         // the glow only appears now that it is in your hand
       k.group.position.set(KEEPSAKE_POS.x, u * u * 1.45, KEEPSAKE_POS.z);
       k.group.rotation.y = u * 9;
       k.ring.scale.setScalar(1 + u * 0.5);
-      k.glint.position.y = 0.1;
-      k.glint.scale.setScalar(1 + u * 3.2);
+      k.glint.position.y = k.ring.position.y;
+      k.glint.scale.setScalar((SCRUNCHIE_R + SCRUNCHIE_TUBE) * k.ring.scale.x * (1.6 + 0.6 * u)); // always wider than the scrunchie, and swelling
       k.glint.material.opacity = 0.4 + 0.3 * u;
       return;
     }
     k.group.visible = this.zone === 'street' && !k.found && this.tod >= KEEPSAKE_DUSK;
+    k.glint.visible = false;                                          // lying on the ground it is just a scrunchie: no glow, no sparkle
     k.group.rotation.y = 0; k.ring.scale.setScalar(1); k.glint.scale.setScalar(1);
     let y = 0;
     if (k.drop != null) {
@@ -226,11 +233,6 @@ export class Town {
       if (u >= 1) k.drop = null;
     }
     k.group.position.set(KEEPSAKE_POS.x, y, KEEPSAKE_POS.z);
-    if (k.group.visible) {
-      const t = now / 1000;
-      k.glint.position.y = 0.45 + Math.sin(t * 1.6) * 0.12;
-      k.glint.material.opacity = 0.35 + 0.3 * (0.5 + 0.5 * Math.sin(t * 2.4));
-    }
   }
 
   /** The tear from the memory carries on here, on the player's real face: it starts mid-cheek, runs down and drips off. */

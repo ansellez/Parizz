@@ -525,8 +525,15 @@ export function buildParis(scene, col) {
   const QZ0 = 94, QZ1 = 100, WZ0 = 100, WZ1 = 132, FZ1 = 137;
   bt.box('#d5cebd', B * 6, 0.16, QZ1 - QZ0, 0, 0.08, (QZ0 + QZ1) / 2);
   bt.box('#d5cebd', B * 6, 0.16, FZ1 - WZ1, 0, 0.08, (WZ1 + FZ1) / 2);
-  for (const bz of [WZ0 + 0.6, WZ1 - 0.6]) bt.box('#bdb5a2', 190, 1.2, 1.2, 0, 0.6, bz);
-  bt.box('#9aa0a8', 190, 1.4, 0.6, 0, -0.5, WZ0 + 0.3); bt.box('#9aa0a8', 190, 1.4, 0.6, 0, -0.5, WZ1 - 0.3);
+  // the river walls along both banks, with a gap wherever a bridge deck comes through (otherwise a wall runs across the bridge)
+  const BRIDGES = [0, 44];
+  const riverWall = (color, h, d, y, z) => {
+    let spans = [[-95, 95]];
+    for (const b of BRIDGES) spans = spans.flatMap(([a, c]) => (c <= b - STREET_HALF || a >= b + STREET_HALF) ? [[a, c]] : [[a, Math.min(c, b - STREET_HALF)], [Math.max(a, b + STREET_HALF), c]].filter(([p, q]) => q > p));
+    for (const [a, c] of spans) bt.box(color, c - a, h, d, (a + c) / 2, y, z);
+  };
+  for (const bz of [WZ0 + 0.6, WZ1 - 0.6]) riverWall('#bdb5a2', 1.2, 1.2, 0.6, bz);
+  riverWall('#9aa0a8', 1.4, 0.6, -0.5, WZ0 + 0.3); riverWall('#9aa0a8', 1.4, 0.6, -0.5, WZ1 - 0.3);
   const water = new THREE.Mesh(new THREE.PlaneGeometry(190, WZ1 - WZ0), new THREE.MeshLambertMaterial({ color: '#4f9fc4' }));
   water.rotation.x = -Math.PI / 2; water.position.set(0, -0.45, (WZ0 + WZ1) / 2); scene.add(water);
   for (let k = 0; k < 40; k++) bt.box('#8fcbe4', 2 + r() * 4, 0.02, 0.15, (r() - 0.5) * 180, -0.43, WZ0 + 2 + r() * 28);
@@ -534,7 +541,6 @@ export function buildParis(scene, col) {
     const bz = WZ0 + 9 + r() * 14;
     bt.box('#3b5b92', 7, 0.9, 2.2, bx, -0.1, bz); bt.box('#f4f1e8', 4, 1, 1.8, bx - 0.5, 0.8, bz); bt.box('#c0392b', 4.4, 0.2, 2.1, bx - 0.5, 1.4, bz);
   }
-  const BRIDGES = [0, 44];
   for (const bx of BRIDGES) {
     bt.box('#cfc7b4', STREET_HALF * 2, 0.5, WZ1 - WZ0 + 0.4, bx, -0.1, (WZ0 + WZ1) / 2);
     bt.box('#e0dac9', STREET_HALF * 2, 0.16, WZ1 - WZ0, bx, 0.08, (WZ0 + WZ1) / 2);
@@ -562,6 +568,14 @@ export function buildParis(scene, col) {
     bt.box('#8b5a2b', 1.9, 0.12, 0.6, x, 0.5, WZ1 + 2.5); col.circle(x, WZ1 + 2.5, 0.7);
     treeSpot(x + 8, WZ1 + 4);
   }
+  // the far-west corner of the far bank: a solid bench with a tall back and a tree behind it. The lost scrunchie (the hidden
+  // flashback, see KEEPSAKE_POS in town.js) lies in the gap behind the bench, out of sight from anyone walking along the bank.
+  const NX = -89, NZ = 135;
+  bt.box('#3a3a40', 0.5, 0.28, 1.7, NX, 0.3, NZ);                  // solid base under the seat (nothing to see through)
+  bt.box('#8b5a2b', 0.6, 0.12, 1.9, NX, 0.5, NZ);                  // seat
+  bt.box('#6f4722', 0.12, 0.7, 1.9, NX - 0.25, 0.9, NZ);           // tall back, on the side away from the path
+  col.box(NX, NZ, 0.7, 1.9);
+  treeSpot(-91.9, 136.3);
   walkRects.push({ x1: -93, x2: 93, z1: QZ0, z2: QZ1, w: 2 }, { x1: -93, x2: 93, z1: WZ1 + 0.2, z2: FZ1, w: 1 });
   for (const bx of BRIDGES) walkRects.push({ x1: bx - 5, x2: bx + 5, z1: WZ0, z2: WZ1, w: 1 });
   // far bank buildings (behind the far quay)
