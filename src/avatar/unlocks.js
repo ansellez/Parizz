@@ -2,7 +2,7 @@
 import { LIST, byId } from './items.js';
 import { getProgress, markAnnounced } from '../game/progress.js';
 
-const DEBUG_ALL = typeof location !== 'undefined' && new URLSearchParams(location.search).has('unlockAll');
+const DEBUG_ALL = import.meta.env?.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).has('unlockAll');
 
 export function isUnlocked(itemOrId, progress = getProgress()) {
   const it = typeof itemOrId === 'string' ? byId[itemOrId] : itemOrId;

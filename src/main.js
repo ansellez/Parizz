@@ -145,7 +145,7 @@ town.onTick = (dt) => {
 const menu = createMenu({
   onPlay: () => (hasSavedAvatar() ? enterTown() : openWardrobe('menu', { firstTime: true })),
   onWardrobe: () => openWardrobe('menu'),
-  onDev: () => openDev(devApi),
+  onDev: import.meta.env.DEV ? () => openDev(devApi) : null, // dev tools exist only under `npm run dev`
   onHow: () => runTutorial(),
   onReset: () => {
     for (const k of Object.keys(localStorage)) if (k.startsWith('rizz.')) localStorage.removeItem(k);
@@ -481,7 +481,7 @@ function startPhase2(candidates = null) {
   town.setMode('paused');
   const real = !!candidates;
   const p2 = createPhase2({ candidates: candidates || seedCandidates({ people: pool.people, ratingOf: ratingFor, relOf: getRel }) });
-  window.__rizz.p2 = p2; // debugging
+  if (import.meta.env.DEV) window.__rizz.p2 = p2; // debugging
   openDating({
     pool, player: avatar, p2, world: makeDateWorld(),
     onExit: async (a, data) => {
@@ -687,11 +687,11 @@ refreshHud();
 showMenu();
 
 // Handy for debugging in the console: __rizz.town, __rizz.pool(), __rizz.rel(id), __rizz.run()
-window.__rizz = { flashback: (from) => { devStartGame(); return runFlashback({ from }); }, devFlashback, town, avatar: () => avatar, pool: () => pool, rel: getRel, day: getDay, run: getRun, unlockClub: () => { getRun().points = CLUB_THRESHOLD; afterApproach(); }, enterClub };
+if (import.meta.env.DEV) window.__rizz = { flashback: (from) => { devStartGame(); return runFlashback({ from }); }, devFlashback, town, avatar: () => avatar, pool: () => pool, rel: getRel, day: getDay, run: getRun, unlockClub: () => { getRun().points = CLUB_THRESHOLD; afterApproach(); }, enterClub };
 
 // ?ending=god jumps straight to the ending with a top-rank result (handy while building); ?ending=local for a low one.
 {
-  const which = new URLSearchParams(location.search).get('ending');
+  const which = import.meta.env.DEV && new URLSearchParams(location.search).get('ending');
   if (which) {
     const top = [...pool.people].sort((a, b) => ratingFor(b) - ratingFor(a)).slice(0, which === 'god' ? 5 : 2);
     const partners = top.map((p) => ({ id: p.id, name: p.name, gender: p.gender, rating: ratingFor(p) }));
@@ -701,4 +701,4 @@ window.__rizz = { flashback: (from) => { devStartGame(); return runFlashback({ f
 }
 
 // ?phase2 jumps straight into the dating prototype (handy while building).
-if (new URLSearchParams(location.search).has('phase2')) startPhase2();
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('phase2')) startPhase2();

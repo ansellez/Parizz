@@ -15,7 +15,7 @@ export function createMenu({ onPlay, onWardrobe, onReset, onDev, onHow }) {
       <div class="stack">
         <button class="btn mint big" id="m-play">▶ Play</button>
         <button class="btn pink" id="m-ward">👗 Wardrobe</button>
-        <button class="btn purple" id="m-dev">🛠 Dev</button>
+        ${onDev ? '<button class="btn purple" id="m-dev">🛠 Dev</button>' : ''}
         <button class="btn white" id="m-how">How to play</button>
         <button class="btn white" id="m-set">⚙ Settings</button>
         <button class="btn white" id="m-words">📖 Game words</button>
@@ -33,7 +33,7 @@ export function createMenu({ onPlay, onWardrobe, onReset, onDev, onHow }) {
   const $ = (s) => root.querySelector(s);
   $('#m-play').addEventListener('click', onPlay);
   $('#m-ward').addEventListener('click', onWardrobe);
-  $('#m-dev').addEventListener('click', onDev);
+  $('#m-dev')?.addEventListener('click', onDev);
   $('#m-set').addEventListener('click', openSettings);
   $('#m-words').addEventListener('click', openGlossary);
   $('#m-hist').addEventListener('click', openHistory);
